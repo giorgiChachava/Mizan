@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Check, Copy, ExternalLink, Pencil, Plus, RefreshCw, Save, Share2, Trash2, Undo2, Users } from 'lucide-react';
+import { AlertTriangle, Check, Copy, ExternalLink, MessageCircle, Pencil, Plus, RefreshCw, Save, Share2, Trash2, Undo2, Users } from 'lucide-react';
 import {
   getGetMyInvitationQueryKey, getListWeddingGuestsQueryKey, useAddWeddingGuest, useEditWeddingGuest, useGetMyInvitation, useListWeddingGuests, useRemoveWeddingGuest, useSaveInvitation,
   type Invitation, type InvitationEnvelope, type InvitationInput, type WeddingGuest, type WeddingGuestInput,
@@ -19,7 +19,10 @@ import type { LocalGuest } from '@/lib/types';
 const FIELDS: (keyof InvitationInput)[] = ['template', 'coupleNames', 'eventName', 'date', 'time', 'venue', 'location', 'message', 'language', 'allowPlusOnes', 'maxParty'];
 const pick = (x: InvitationInput): InvitationInput => Object.fromEntries(FIELDS.map((k) => [k, x[k]])) as unknown as InvitationInput;
 const same = (a: InvitationInput, b: InvitationInput) => FIELDS.every((k) => a[k] === b[k]);
-export const inviteUrl = (token: string) => `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/?$/, '/')}invite/${token}`;
+export const inviteUrl = (token: string, receptionFormat?: 'separate' | 'joint') => {
+  const url = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/?$/, '/')}invite/${token}`;
+  return receptionFormat === 'separate' ? `${url}?reception=separate` : url;
+};
 const errMsg = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : '');
 const POLL_WINDOW = 5 * 60_000;
 
@@ -74,7 +77,7 @@ function Builder({ saved }: { saved: Invitation | null }) {
   }, [saved, state.invitationSyncedId, update]);
 
   const dirty = saved ? !same(pick(saved), d) : true;
-  const link = saved ? inviteUrl(saved.token) : '';
+  const link = saved ? inviteUrl(saved.token, state.profile.receptionFormat) : '';
 
   const migrateGuests = async (pending: LocalGuest[]) => {
     if (migrating.current || pending.length === 0) return;
@@ -256,6 +259,10 @@ function Guests({ saved }: { saved: Invitation | null }) {
   const count = (s: GuestRow['status']) => rows.filter((g) => g.status === s).length;
   const invalidate = () => qc.invalidateQueries({ queryKey: getListWeddingGuestsQueryKey() });
   const leftover = live && !state.guestsMigrated ? state.sampleGuests : [];
+  const whatsappText = saved
+    ? `You're invited to ${saved.eventName} by ${saved.coupleNames}! Please RSVP here: ${inviteUrl(saved.token, state.profile.receptionFormat)}\n\nنتشرف بدعوتكم إلى ${saved.eventName} من ${saved.coupleNames}. يرجى تأكيد الحضور هنا: ${inviteUrl(saved.token, state.profile.receptionFormat)}`
+    : '';
+  const whatsappHref = saved ? `https://wa.me/?text=${encodeURIComponent(whatsappText)}` : undefined;
 
   const moveRemaining = async () => {
     setMoving(true);
@@ -322,6 +329,7 @@ function Guests({ saved }: { saved: Invitation | null }) {
           </Select>
           {live && <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">{listQ.isFetching ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3 text-gold" />}{Date.now() < pollUntil ? t('Live updates on', 'التحديث المباشر يعمل') : t('Live updates paused', 'التحديث المباشر متوقف')}</span>}
           {live && <button data-testid="button-refresh-guests" onClick={() => { setPollUntil(Date.now() + POLL_WINDOW); listQ.refetch(); }} className="text-xs text-forest underline-offset-4 hover:underline">{t('Refresh', 'تحديث')}</button>}
+          {whatsappHref && <a data-testid="button-send-whatsapp" href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-2 rounded-full bg-[#128C7E] px-3 text-xs font-medium text-white hover:brightness-105"><MessageCircle className="h-3.5 w-3.5" />{t('Send via WhatsApp', 'إرسال عبر واتساب')}</a>}
           <Btn className="ms-auto" size="sm" data-testid="button-add-guest" onClick={() => setDlg('new')}><Plus className="h-3.5 w-3.5" />{t('Add guest', 'إضافة ضيف')}</Btn>
         </div>
         {live && listQ.isLoading ? (

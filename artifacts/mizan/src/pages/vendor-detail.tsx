@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'wouter';
-import { ArrowLeft, Check, GitCompareArrows, Heart, MapPin, MessageSquare, Star, Wallet } from 'lucide-react';
+import { ArrowLeft, Check, ExternalLink, GitCompareArrows, Heart, MapPin, MessageSquare, Wallet } from 'lucide-react';
 import { useApp } from '@/lib/store';
 import { L, aed, fmtDate, useT } from '@/lib/i18n';
 import { IMG, VENDORS, VENDOR_CATS, todayISO, uid } from '@/lib/seed';
@@ -43,10 +43,11 @@ export default function VendorDetail() {
     setF({ ...f, message: '' });
     toast({ title: t('Enquiry saved (demo)', 'تم حفظ الاستفسار (تجريبي)'), description: t('Nothing was sent. This vendor is fictional.', 'لم يُرسل شيء. هذا المزود خيالي.') });
   };
-  const addEstimate = (i: number) => {
-    const pk = v.packages[i];
-    update((s) => ({ ...s, expenses: [...s.expenses, { id: uid(), cat: meta.budget, description: `${v.name} — ${pk.name.en}`, estimated: pk.price, actual: null, paid: 0, dueDate: '', notes: t('Demo quote from vendor profile', 'عرض تجريبي من ملف المزود'), vendor: v.name }] }));
-    toast({ title: t('Estimate added to your budget', 'أضيف التقدير إلى ميزانيتكم'), description: `${aed(pk.price, lang)} → ${b(L.budgetCat[meta.budget])}` });
+  const addEstimate = () => {
+    const price = v.priceFromAED;
+    if (price === null) return;
+    update((s) => ({ ...s, expenses: [...s.expenses, { id: uid(), cat: meta.budget, description: `${v.name} — ${t('estimated starting rate', 'السعر التقديري الابتدائي')}`, estimated: price, actual: null, paid: 0, dueDate: '', notes: t('Estimated market rate from the verified seed; confirm directly with the vendor.', 'سعر سوق تقديري من البيانات؛ يرجى التأكيد مباشرة مع المزود.'), vendor: v.name }] }));
+    toast({ title: t('Estimate added to your budget', 'أضيف التقدير إلى ميزانيتكم'), description: `${aed(price, lang)} → ${b(L.budgetCat[meta.budget])}` });
   };
 
   return (
@@ -55,11 +56,11 @@ export default function VendorDetail() {
       <div className="rise relative mb-8 h-64 overflow-hidden rounded-3xl md:h-80">
         <img src={IMG(v.img)} alt={v.name} className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/40 to-transparent" />
-        <span className="absolute end-4 top-4 rounded-full bg-ivory px-3 py-1 text-[10px] font-bold tracking-[0.16em] text-forest">DEMO DATA · {t('FICTIONAL BUSINESS', 'نشاط خيالي')}</span>
+        {v.priceIsEstimate && <span className="absolute end-4 top-4 rounded-full bg-ivory px-3 py-1 text-[10px] font-semibold text-forest">{t('Estimated market rate', 'سعر السوق تقديري')}</span>}
         <div className="absolute inset-x-0 bottom-0 p-6 text-ivory md:p-8">
           <div className="text-[11px] uppercase tracking-[0.2em] text-gold">{b(meta)}</div>
           <h1 data-testid="text-vendor-name" className="font-serif text-4xl md:text-5xl">{lang === 'ar' ? v.nameAr : v.name}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-ivory/80"><span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{b(v.city)}</span><span className="flex items-center gap-1"><Star className="h-4 w-4 fill-gold text-gold" />{v.rating} · {v.reviews} {t('sample reviews', 'تقييماً تجريبياً')}</span>{v.capacity && <span>{t(`Up to ${v.capacity} guests`, `حتى ${v.capacity} ضيف`)}</span>}</div>
+          <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-ivory/80"><span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{b(v.city)} · {v.area}</span>{v.capacity && <span>{t(`Up to ${v.capacity} guests`, `حتى ${v.capacity} ضيف`)}</span>}</div>
         </div>
       </div>
 
@@ -68,31 +69,28 @@ export default function VendorDetail() {
           <Card className="p-6">
             <p className="text-forest">{b(v.desc)}</p>
             {rec && rec.reasons.length > 0 && <div className="mt-4 flex flex-wrap gap-1.5">{rec.reasons.map((r, i) => <span key={i} className="rounded-full bg-gold/15 px-3 py-1 text-xs text-[#8a6a3a]">{b(r)}</span>)}</div>}
+            <div className="mt-4 flex flex-wrap gap-1.5">{v.tags.map((tag) => <span key={tag} className="rounded-full bg-forest/5 px-3 py-1 text-xs text-forest">{tag.replaceAll('_', ' ')}</span>)}</div>
+            <ul className="mt-4 space-y-2 text-sm text-forest">{v.keyFeatures.map((feature) => <li key={feature} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" />{feature}</li>)}</ul>
             <div className="mt-5 flex flex-wrap gap-2">
               <Btn variant={fav ? 'gold' : 'outline'} size="sm" data-testid="button-detail-fav" onClick={() => toggleFav(v.id)}><Heart className={cn('h-4 w-4', fav && 'fill-current')} />{fav ? t('Saved', 'محفوظ') : t('Save to favourites', 'حفظ في المفضلة')}</Btn>
               <Btn variant={cmp ? 'primary' : 'outline'} size="sm" data-testid="button-detail-compare" onClick={() => toggleCmp(v.id)}><GitCompareArrows className="h-4 w-4" />{cmp ? t('In comparison', 'ضمن المقارنة') : t('Add to compare', 'أضف للمقارنة')}</Btn>
+              <a href={`https://${v.link.replace(/^https?:\/\//, '')}`} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-2 rounded-full border border-forest/20 px-3 text-xs text-forest hover:border-forest/50"><ExternalLink className="h-3.5 w-3.5" />{t('Visit vendor', 'زيارة المزود')}</a>
             </div>
           </Card>
           <div>
-            <h2 className="mb-3 font-serif text-2xl text-forest">{t('Services and packages', 'الخدمات والباقات')}</h2>
-            <div className="grid gap-3 md:grid-cols-3">
-              {v.packages.map((pk, i) => (
-                <Card key={i} data-testid={`card-package-${i}`} className={cn('flex flex-col p-5', i === 1 && 'border-gold/60')}>
-                  <div className="text-xs uppercase tracking-[0.16em] text-gold">{b(pk.name)}</div>
-                  <div className="num mt-1 font-serif text-3xl text-forest">{aed(pk.price, lang)}</div>
-                  <div className="text-[10px] text-muted-foreground">{t('Indicative demo price', 'سعر تجريبي إرشادي')}</div>
-                  <ul className="my-4 flex-1 space-y-1.5 text-xs text-forest">{pk.items.map((it, k) => <li key={k} className="flex gap-1.5"><Check className="mt-0.5 h-3 w-3 shrink-0 text-gold" />{b(it)}</li>)}</ul>
-                  <Btn size="sm" variant="outline" data-testid={`button-add-estimate-${i}`} onClick={() => addEstimate(i)}><Wallet className="h-3.5 w-3.5" />{t('Add as estimate', 'أضف كتقدير')}</Btn>
-                </Card>
-              ))}
-            </div>
+            <h2 className="mb-3 font-serif text-2xl text-forest">{t('Indicative pricing', 'الأسعار الإرشادية')}</h2>
+            <Card className="flex flex-col gap-3 p-5">
+              <div className="text-xs text-muted-foreground">{v.priceFromAED === null ? t('No starting price supplied.', 'لم يتم توفير سعر ابتدائي.') : `${t('Starting from', 'ابتداءً من')} ${aed(v.priceFromAED, lang)}${v.cat === 'venue' ? ` / ${t('guest', 'ضيف')}` : ''}`}</div>
+              {v.priceIsEstimate && <span className="w-fit rounded-full border border-gold/50 bg-gold/10 px-2.5 py-1 text-xs font-medium text-[#8a6a3a]">{t('Estimated market rate — confirm with vendor', 'سعر سوق تقديري — يرجى التأكيد مع المزود')}</span>}
+              {v.priceFromAED !== null && <Btn size="sm" variant="outline" className="w-fit" data-testid="button-add-estimate" onClick={addEstimate}><Wallet className="h-3.5 w-3.5" />{t('Add as estimate', 'أضف كتقدير')}</Btn>}
+            </Card>
           </div>
         </div>
 
         <div className="space-y-4">
           <PageHeader eyebrow={t('Enquiry', 'استفسار')} title={t('Ask about availability', 'اسألوا عن التوفر')} />
           <Card className="-mt-6 p-6">
-            <p className="mb-4 rounded-xl bg-gold/10 p-3 text-xs text-[#8a6a3a]">{t('Demo only: your enquiry is saved in this browser and is NOT sent to anyone.', 'تجريبي فقط: يحفظ استفساركم في هذا المتصفح ولن يرسل لأي جهة.')}</p>
+            <p className="mb-4 rounded-xl bg-gold/10 p-3 text-xs text-[#8a6a3a]">{t('Enquiries are saved only in this browser and are not sent to the vendor. Use Visit vendor to contact them directly.', 'يُحفظ الاستفسار في هذا المتصفح فقط ولا يُرسل للمزود. استخدموا زيارة المزود للتواصل مباشرة.')}</p>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('Your name', 'الاسم')} error={err.name} className="col-span-2"><Input data-testid="input-enquiry-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
               <Field label={t('Email or phone', 'البريد أو الهاتف')} error={err.contact} className="col-span-2"><Input data-testid="input-enquiry-contact" value={f.contact} onChange={(e) => setF({ ...f, contact: e.target.value })} placeholder="name@example.com / +971 50 000 0000" /></Field>

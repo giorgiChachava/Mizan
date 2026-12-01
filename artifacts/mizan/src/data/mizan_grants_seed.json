@@ -1,0 +1,245 @@
+{
+  "_meta": {
+    "as_of": "2026-11-15",
+    "currency": "AED",
+    "note": "Federal grant criteria under formal review by Ministry of Family (FNC, Jan 2026). Treat rules as config.",
+    "sources": [
+      "https://alusra.gov.ae/en/services/marriage-grant/",
+      "https://uaelegislation.gov.ae/en/legislations/1178/download",
+      "https://www.ssa.gov.ae/en/Programes/Marriage-loan-program",
+      "https://sharjah24.ae/en/Articles/2026/11/10/KMR15"
+    ]
+  },
+  "programmes": [
+    {
+      "id": "federal_marriage_grant",
+      "name_en": "Marriage Grant",
+      "name_ar": "منحة الزواج",
+      "entity_en": "Ministry of Family",
+      "entity_ar": "وزارة الأسرة",
+      "portal": "https://alusra.gov.ae/en/services/marriage-grant/",
+      "jurisdiction": "federal",
+      "benefit": {
+        "type": "grant",
+        "amount_aed": 70000,
+        "disbursement": "one_installment_bank_transfer"
+      },
+      "legal_basis": "Cabinet Resolution No. 5 of 2017",
+      "eligibility_rules": {
+        "both_uae_nationals": true,
+        "groom_min_age": 21,
+        "bride_min_age": 18,
+        "groom_net_monthly_income_max_aed": 25000,
+        "income_definition": "net of pension contributions and housing allowance",
+        "first_marriage_groom": true,
+        "first_marriage_exceptions": [
+          "widowed",
+          "ministry_approved_cases_art4_3"
+        ],
+        "no_prior_grant_or_group_wedding": true
+      },
+      "deadlines": {
+        "apply_within_months_of_contract": 6,
+        "documents_within_months_of_application": 3,
+        "edaad_course_within_months_of_application": 12,
+        "cohabitation_or_birth_proof_within_months_of_disbursement": 12
+      },
+      "required_documents": [
+        "court_certified_marriage_contract",
+        "detailed_salary_certificate",
+        "emirates_ids",
+        "family_book",
+        "iban_letter"
+      ],
+      "status_note": "Eligibility criteria under review; ~3,000 grants / AED 209M budgeted for 2026"
+    },
+    {
+      "id": "ad_marriage_loan",
+      "name_en": "Marriage Loan (Easy Marriage Advance)",
+      "name_ar": "قرض الزواج الميسّر",
+      "entity_en": "Abu Dhabi Social Support Authority (SSA)",
+      "entity_ar": "هيئة أبوظبي للدعم الاجتماعي",
+      "portal": "https://www.ssa.gov.ae/en/Programes/Marriage-loan-program",
+      "jurisdiction": "abu_dhabi",
+      "benefit": {
+        "type": "loan",
+        "amount_max_aed": 150000,
+        "interest": 0,
+        "fees": 0
+      },
+      "eligibility_rules": {
+        "both_uae_nationals": true,
+        "husband_abu_dhabi_family_book": true,
+        "medeem_marriage_model_required": true,
+        "first_marriage_husband": true,
+        "first_marriage_exceptions": [
+          "widowed",
+          "divorced"
+        ],
+        "groom_min_age_at_application": 21,
+        "bride_min_age_at_marriage": 18,
+        "husband_employed": true,
+        "monthly_salary_max_aed_after_pension": 60000,
+        "creditworthiness_approved": true,
+        "once_only": true,
+        "must_apply_for_federal_grant_first": true
+      },
+      "deadlines": {
+        "apply_within_months_of_contract": 12
+      },
+      "required_documents": [
+        "valid_marriage_contract",
+        "certified_salary_certificate",
+        "marriage_grant_confirmation_or_letter"
+      ],
+      "processing_days_working": 30,
+      "channel": "UAE PASS / TAMM"
+    },
+    {
+      "id": "medeem",
+      "name_en": "Medeem",
+      "name_ar": "مديم",
+      "entity_en": "Department of Community Development - Abu Dhabi",
+      "entity_ar": "دائرة تنمية المجتمع – أبوظبي",
+      "portal": "https://medeem.gov.ae",
+      "jurisdiction": "abu_dhabi",
+      "benefit": {
+        "type": "non_monetary",
+        "components": [
+          "womens_wedding_model_shared_halls",
+          "premarital_programme_medeem_centre",
+          "benefits_discount_card",
+          "digital_platform"
+        ],
+        "venue_options": [
+          "home",
+          "medeem_partner_halls",
+          "government_halls"
+        ],
+        "included": [
+          "furniture",
+          "decor",
+          "lighting",
+          "sound"
+        ]
+      },
+      "eligibility_rules": {
+        "both_uae_nationals": true,
+        "husband_citizen_or_resident_of_abu_dhabi": true,
+        "premarital_programme_completed": true
+      }
+    },
+    {
+      "id": "dubai_weddings",
+      "name_en": "Dubai Weddings",
+      "name_ar": "أعراس دبي",
+      "entity_en": "Community Development Authority - Dubai",
+      "entity_ar": "هيئة تنمية المجتمع في دبي",
+      "portal": "https://www.cda.gov.ae",
+      "phone": "800 2121",
+      "channel": "DubaiNow 'Emirati' platform",
+      "jurisdiction": "dubai",
+      "parent_programme": "Sheikha Hind bint Maktoum Family Programme",
+      "benefit": {
+        "type": "in_kind_plus_financial",
+        "components": [
+          "main_ceremony_costs_covered_in_cda_venues",
+          "free_wedding_halls_and_majalis",
+          "financial_support_both_spouses",
+          "esaad_card_discounts",
+          "gdrfa_happiness_card"
+        ],
+        "max_guests_covered": 250,
+        "venues": [
+          "Al Barsha",
+          "Al Twar",
+          "Al Lisaili",
+          "Hatta",
+          "Al Aweer (opening, ~500 pax)"
+        ]
+      },
+      "eligibility_rules": {
+        "husband_dubai_family_book_and_passport": true,
+        "wife_uae_citizen_with_family_book": true,
+        "wife_added_to_family_book": true,
+        "attested_contract_max_age_months": 12,
+        "cda_marriage_prep_course": true,
+        "cda_approved_menu_and_stage": true,
+        "income_cap": null
+      },
+      "linked_benefits": {
+        "housing_loan_min_premium_aed_month": 3333,
+        "housing_benefit_income_cap_aed": 30000,
+        "marriage_leave_days_dubai_gov": 10,
+        "post_marriage_support": "Nawat Dubai (5 years)"
+      }
+    },
+    {
+      "id": "sharjah_marriage_grant",
+      "name_en": "Sharjah Marriage & Furniture Grants",
+      "name_ar": "منحة الزواج ومساعدة الأثاث – الشارقة",
+      "entity_en": "Sharjah Ruler's Court / Sharjah Housing Department",
+      "entity_ar": "الديوان الأميري بالشارقة / دائرة الإسكان",
+      "jurisdiction": "sharjah",
+      "benefit": {
+        "type": "grant",
+        "marriage_grant_aed": 30000,
+        "furniture_grant_aed": 30000,
+        "effective": "2026-11-11"
+      },
+      "eligibility_rules": {
+        "sharjah_citizen": true,
+        "monthly_salary_max_aed": 50000,
+        "salary_ceiling_effective": "2026-11-10"
+      },
+      "source": "https://sharjah24.ae/en/Articles/2026/11/10/KMR15"
+    },
+    {
+      "id": "sharjah_al_khair_mass_wedding",
+      "name_en": "Sharjah Al Khair Mass Wedding",
+      "name_ar": "عرس الشارقة الخير الجماعي",
+      "entity_en": "Sharjah Charity International",
+      "entity_ar": "الشارقة الخيرية الدولية",
+      "jurisdiction": "sharjah",
+      "benefit": {
+        "type": "mass_wedding",
+        "notes": "Free group ceremony + sponsor gifts; 12th edition 24 Nov 2026 at Al Jawaher, 150 grooms"
+      },
+      "eligibility_rules": {
+        "limited_income_proof_required": true,
+        "not_marriage_fund_beneficiary": true,
+        "not_previously_married": true
+      }
+    },
+    {
+      "id": "ajman_tabaraktu",
+      "name_en": "Tabaraktu Women's Mass Wedding",
+      "name_ar": "مبادرة تباركتوا",
+      "entity_en": "Humaid bin Rashid Al Nuaimi Charity Foundation",
+      "entity_ar": "مؤسسة حميد بن راشد النعيمي الخيرية",
+      "jurisdiction": "ajman",
+      "benefit": {
+        "type": "mass_wedding",
+        "notes": "First women's mass wedding held Apr 2026 at Al Bayt Mitwahid Hall"
+      }
+    }
+  ],
+  "legal_constants": {
+    "mahr_advance_max_aed": 20000,
+    "mahr_deferred_max_aed": 30000,
+    "mahr_total_max_aed": 50000,
+    "mahr_law": "Federal Law No. 21 of 1997",
+    "wedding_max_days": 1,
+    "premarital_screening": {
+      "mandatory_for": "sharia_marriages",
+      "law": "Federal Law No. 22 of 2006",
+      "certificate_validity_months": 3,
+      "providers": [
+        "MOHAP/EHS",
+        "Dubai Health (DubaiNow)",
+        "DoH Abu Dhabi"
+      ],
+      "civil_marriage_required": false
+    }
+  }
+}

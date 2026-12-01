@@ -1,0 +1,961 @@
+{
+  "_meta": {
+    "as_of": "2026-11-15",
+    "note": "Names/locations/features verified via sources in the data pack doc; ALL prices are market estimates (per person for venues unless noted) — confirm before production display.",
+    "price_unit_venues": "AED per person unless noted"
+  },
+  "vendors": [
+    {
+      "id": "emirates-palace",
+      "name_en": "Emirates Palace Mandarin Oriental — Etihad Ballroom",
+      "name_ar": "قصر الإمارات ماندارين أورينتال",
+      "emirate": "abu_dhabi",
+      "area": "West Corniche",
+      "category": "venue",
+      "sub_tags": [
+        "luxury_hotel",
+        "royal_weddings",
+        "bridal_suite",
+        "in_house_catering",
+        "valet"
+      ],
+      "price_from_aed": 350,
+      "price_is_estimate": true,
+      "guest_capacity": 2400,
+      "key_features": [
+        "Etihad Ballroom up to ~2,400 guests",
+        "gardens",
+        "royal wedding pedigree"
+      ],
+      "link": "mandarinoriental.com/emirates-palace",
+      "name_location_verified": true
+    },
+    {
+      "id": "adnec-maared",
+      "name_en": "ADNEC Centre — Ma'ared Hall",
+      "name_ar": "مركز أدنيك – قاعة المعارض",
+      "emirate": "abu_dhabi",
+      "area": "Khaleej Al Arabi St",
+      "category": "venue",
+      "sub_tags": [
+        "exhibition_centre",
+        "emirati_specialist",
+        "in_house_catering"
+      ],
+      "price_from_aed": 250,
+      "price_is_estimate": true,
+      "guest_capacity": 750,
+      "key_features": [
+        "dedicated Emirati/VIP weddings team",
+        "Capital Catering+ in-house"
+      ],
+      "link": "adnec.ae/en/organise/weddings",
+      "name_location_verified": true
+    },
+    {
+      "id": "grand-hyatt-ad",
+      "name_en": "Grand Hyatt Abu Dhabi — Al Bateen Ballroom",
+      "name_ar": "جراند حياة أبوظبي",
+      "emirate": "abu_dhabi",
+      "area": "Corniche",
+      "category": "venue",
+      "sub_tags": [
+        "luxury_hotel",
+        "large_ballroom"
+      ],
+      "price_from_aed": 300,
+      "price_is_estimate": true,
+      "guest_capacity": 1000,
+      "key_features": [
+        "1,000 m2 ballroom",
+        "4,700 m2 event space"
+      ],
+      "link": "hyatt.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "dusit-thani-ad",
+      "name_en": "Dusit Thani Abu Dhabi — Onyx Ballroom / Sky Dome",
+      "name_ar": "دوسيت تاني أبوظبي",
+      "emirate": "abu_dhabi",
+      "area": "Muroor Rd",
+      "category": "venue",
+      "sub_tags": [
+        "luxury_hotel",
+        "separate_halls"
+      ],
+      "price_from_aed": 250,
+      "price_is_estimate": true,
+      "guest_capacity": 500,
+      "key_features": [
+        "Onyx divisible into 3 (separate men/women sections)",
+        "Sky Dome 2,200 cocktail"
+      ],
+      "link": "dusit.com/dusitthani-abudhabi",
+      "name_location_verified": true
+    },
+    {
+      "id": "four-seasons-ad",
+      "name_en": "Four Seasons Abu Dhabi",
+      "name_ar": "فور سيزنز أبوظبي",
+      "emirate": "abu_dhabi",
+      "area": "Al Maryah Island",
+      "category": "venue",
+      "sub_tags": [
+        "luxury_hotel",
+        "vip_majlis",
+        "bridal_suite",
+        "ladies_only_rooms"
+      ],
+      "price_from_aed": 400,
+      "price_is_estimate": true,
+      "guest_capacity": 700,
+      "key_features": [
+        "1,040 m2 ballroom divisible x2",
+        "VIP Majlis + bridal room",
+        "private rooms for women-only parties"
+      ],
+      "link": "fourseasons.com/abudhabi",
+      "name_location_verified": true
+    },
+    {
+      "id": "millennium-downtown-ad",
+      "name_en": "Millennium Downtown Abu Dhabi — Emirates Grand Ballroom",
+      "name_ar": "ميلينيوم داون تاون أبوظبي",
+      "emirate": "abu_dhabi",
+      "area": "Hamdan St",
+      "category": "venue",
+      "sub_tags": [
+        "mid_market_hotel"
+      ],
+      "price_from_aed": 180,
+      "price_is_estimate": true,
+      "guest_capacity": 350,
+      "key_features": [
+        "complimentary wedding cake package"
+      ],
+      "link": "millenniumhotels.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "medeem-halls",
+      "name_en": "Medeem partner & government halls",
+      "name_ar": "قاعات مديم والقاعات الحكومية",
+      "emirate": "abu_dhabi",
+      "area": "various",
+      "category": "venue",
+      "sub_tags": [
+        "government_subsidised",
+        "medeem_partner",
+        "shared_hall_model"
+      ],
+      "price_from_aed": null,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "furniture, decor, lighting & sound included",
+        "majlis-style layout",
+        "subsidised packages"
+      ],
+      "link": "medeem.gov.ae",
+      "name_location_verified": true
+    },
+    {
+      "id": "atlantis-palm",
+      "name_en": "Atlantis The Palm — Atlantis Ballroom / Asateer",
+      "name_ar": "أتلانتس النخلة",
+      "emirate": "dubai",
+      "area": "Palm Jumeirah",
+      "category": "venue",
+      "sub_tags": [
+        "luxury_hotel",
+        "largest_ballroom",
+        "wedding_lounge"
+      ],
+      "price_from_aed": 475,
+      "price_is_estimate": true,
+      "guest_capacity": 1200,
+      "key_features": [
+        "1,200 seated / 2,500 cocktail",
+        "Asateer tent 2,500",
+        "tel +971 4 426 0399"
+      ],
+      "link": "atlantis.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "armani-dubai",
+      "name_en": "Armani Hotel Dubai — Armani Ballroom & Pavilion",
+      "name_ar": "فندق أرماني دبي",
+      "emirate": "dubai",
+      "area": "Downtown / Burj Khalifa",
+      "category": "venue",
+      "sub_tags": [
+        "luxury_hotel",
+        "fountain_views"
+      ],
+      "price_from_aed": 475,
+      "price_is_estimate": true,
+      "guest_capacity": 450,
+      "key_features": [
+        "Pavilion up to 1,000 outdoor",
+        "buffet + cake in package"
+      ],
+      "link": "armanihoteldubai.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "habtoor-palace",
+      "name_en": "Habtoor Palace Dubai",
+      "name_ar": "قصر الحبتور دبي",
+      "emirate": "dubai",
+      "area": "Al Habtoor City",
+      "category": "venue",
+      "sub_tags": [
+        "luxury_hotel",
+        "large_arab_weddings"
+      ],
+      "price_from_aed": null,
+      "price_is_estimate": true,
+      "guest_capacity": 2000,
+      "key_features": [
+        "Beaux-Arts ballrooms",
+        "day rate est. AED 40k-200k"
+      ],
+      "link": "hilton.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "madinat-jumeirah",
+      "name_en": "Madinat Jumeirah — events arena",
+      "name_ar": "مدينة جميرا",
+      "emirate": "dubai",
+      "area": "Al Sufouh",
+      "category": "venue",
+      "sub_tags": [
+        "luxury_resort",
+        "kosha_friendly"
+      ],
+      "price_from_aed": 400,
+      "price_is_estimate": true,
+      "guest_capacity": 1000,
+      "key_features": [
+        "arena + multiple halls",
+        "waterways"
+      ],
+      "link": "jumeirah.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "dwtc",
+      "name_en": "Dubai World Trade Centre halls",
+      "name_ar": "مركز دبي التجاري العالمي",
+      "emirate": "dubai",
+      "area": "Trade Centre",
+      "category": "venue",
+      "sub_tags": [
+        "convention_centre",
+        "female_only_team"
+      ],
+      "price_from_aed": 200,
+      "price_is_estimate": true,
+      "guest_capacity": 1000,
+      "key_features": [
+        "female chef/service teams for ladies-only weddings"
+      ],
+      "link": "dwtc.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "cda-halls",
+      "name_en": "CDA wedding halls (Dubai Weddings)",
+      "name_ar": "قاعات هيئة تنمية المجتمع",
+      "emirate": "dubai",
+      "area": "Al Barsha / Al Twar / Al Lisaili / Hatta",
+      "category": "venue",
+      "sub_tags": [
+        "government_subsidised",
+        "cda_venue",
+        "free_for_eligible"
+      ],
+      "price_from_aed": 0,
+      "price_is_estimate": true,
+      "guest_capacity": 250,
+      "key_features": [
+        "free for eligible Emirati couples",
+        "Al Aweer hall (~500 pax) opening",
+        "neighbourhood majalis"
+      ],
+      "link": "cda.gov.ae",
+      "name_location_verified": true
+    },
+    {
+      "id": "jrcc",
+      "name_en": "Al Jawaher Reception & Convention Centre",
+      "name_ar": "مركز الجواهر للمناسبات والمؤتمرات",
+      "emirate": "sharjah",
+      "area": "Al Juraina (opp. airport)",
+      "category": "venue",
+      "sub_tags": [
+        "semi_government",
+        "largest_in_northern_emirates",
+        "in_house_catering",
+        "separate_halls"
+      ],
+      "price_from_aed": 150,
+      "price_is_estimate": true,
+      "guest_capacity": 2400,
+      "key_features": [
+        "5,127 m2",
+        "divisible x3 of 700",
+        "soundproof dividers",
+        "tel +971 6 598 3800"
+      ],
+      "link": "jrcc.ae",
+      "name_location_verified": true
+    },
+    {
+      "id": "sheraton-sharjah",
+      "name_en": "Sheraton Sharjah Beach Resort — Al Hosn Grand Ballroom",
+      "name_ar": "شيراتون الشارقة",
+      "emirate": "sharjah",
+      "area": "Al Muntazah",
+      "category": "venue",
+      "sub_tags": [
+        "beach_resort"
+      ],
+      "price_from_aed": 200,
+      "price_is_estimate": true,
+      "guest_capacity": 450,
+      "key_features": [
+        "second 300-seat ballroom (Al Mudheef)"
+      ],
+      "link": "marriott.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "hilton-sharjah",
+      "name_en": "Hilton Sharjah — Al Jawhara Ballroom",
+      "name_ar": "هيلتون الشارقة",
+      "emirate": "sharjah",
+      "area": "Corniche",
+      "category": "venue",
+      "sub_tags": [
+        "city_hotel"
+      ],
+      "price_from_aed": 180,
+      "price_is_estimate": true,
+      "guest_capacity": 400,
+      "key_features": [
+        "grand stairway for bridal entrance"
+      ],
+      "link": "hilton.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "occidental-sharjah",
+      "name_en": "Occidental Sharjah Grand",
+      "name_ar": "أوكسيدنتال الشارقة جراند",
+      "emirate": "sharjah",
+      "area": "Al Khan beach",
+      "category": "venue",
+      "sub_tags": [
+        "beach_hotel"
+      ],
+      "price_from_aed": 150,
+      "price_is_estimate": true,
+      "guest_capacity": 500,
+      "key_features": [
+        "bride & groom suite included"
+      ],
+      "link": "barcelo.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "expo-sharjah",
+      "name_en": "Expo Centre Sharjah",
+      "name_ar": "مركز إكسبو الشارقة",
+      "emirate": "sharjah",
+      "area": "Al Taawun",
+      "category": "venue",
+      "sub_tags": [
+        "exhibition_centre",
+        "mass_weddings"
+      ],
+      "price_from_aed": 120,
+      "price_is_estimate": true,
+      "guest_capacity": 1000,
+      "key_features": [
+        "hosted Zayed Arab Mass Wedding"
+      ],
+      "link": "expo-centre.ae",
+      "name_location_verified": true
+    },
+    {
+      "id": "vintage-bloom",
+      "name_en": "Vintage Bloom",
+      "name_ar": "فينتج بلوم",
+      "emirate": "dubai",
+      "area": "JLT",
+      "category": "kosha_floral",
+      "sub_tags": [
+        "kosha",
+        "bouquets",
+        "centerpieces"
+      ],
+      "price_from_aed": 15000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "koshas at Emirates Palace, Madinat Arena, Raffles"
+      ],
+      "link": "@vintagebloomdubai",
+      "name_location_verified": true
+    },
+    {
+      "id": "julie-romeo",
+      "name_en": "Julie & Romeo Weddings",
+      "name_ar": "جولي آند روميو",
+      "emirate": "dubai",
+      "area": "Dubai (+Paris)",
+      "category": "kosha_floral",
+      "sub_tags": [
+        "stage_design",
+        "3d_mapping",
+        "in_house_florist"
+      ],
+      "price_from_aed": 50000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "est. 2010",
+        "concept-to-execution decor"
+      ],
+      "link": "@julieandromeo",
+      "name_location_verified": true
+    },
+    {
+      "id": "tsameem-events",
+      "name_en": "Tsameem Events",
+      "name_ar": "تصاميم إيفنت",
+      "emirate": "dubai",
+      "area": "Deira, Abu Hail Centre",
+      "category": "kosha_floral",
+      "sub_tags": [
+        "kosha",
+        "henna_night",
+        "tents",
+        "invitations"
+      ],
+      "price_from_aed": 8000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "budget-mid Emirati segment",
+        "4.8 stars / 52 reviews"
+      ],
+      "link": "Google: Tsameem Events",
+      "name_location_verified": true
+    },
+    {
+      "id": "sada-events",
+      "name_en": "Sada Events Management",
+      "name_ar": "صدى لإدارة الفعاليات",
+      "emirate": "dubai",
+      "area": "Dubai",
+      "category": "kosha_floral",
+      "sub_tags": [
+        "kosha",
+        "lighting_rental",
+        "stage"
+      ],
+      "price_from_aed": 10000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "custom kosha + on-site coordination"
+      ],
+      "link": "sadaevents.ae",
+      "name_location_verified": false
+    },
+    {
+      "id": "bella-decor",
+      "name_en": "Bella Entertainment & Decor",
+      "name_ar": "بيلا للترفيه",
+      "emirate": "dubai",
+      "area": "Dubai",
+      "category": "kosha_floral",
+      "sub_tags": [
+        "stage",
+        "florals",
+        "entrance_arches"
+      ],
+      "price_from_aed": 12000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "decor + entertainment under one roof"
+      ],
+      "link": "bella-entertainment.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "flowers-ae",
+      "name_en": "Flowers.ae",
+      "name_ar": "فلاورز إمارات",
+      "emirate": "dubai",
+      "area": "UAE-wide delivery",
+      "category": "kosha_floral",
+      "sub_tags": [
+        "bridal_florals",
+        "event_styling"
+      ],
+      "price_from_aed": 5000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "high-volume luxury florist"
+      ],
+      "link": "flowers.ae",
+      "name_location_verified": true
+    },
+    {
+      "id": "violet-studio",
+      "name_en": "Violet Studio",
+      "name_ar": "فايولت ستوديو",
+      "emirate": "dubai",
+      "area": "Dubai (GCC-wide)",
+      "category": "photo_video",
+      "sub_tags": [
+        "female_only_team",
+        "cinematography",
+        "emirati_weddings"
+      ],
+      "price_from_aed": 35000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "all-female photographers/cinematographers/editors",
+        "~10 years, royal weddings"
+      ],
+      "link": "@violetstudiodubai",
+      "name_location_verified": true
+    },
+    {
+      "id": "honeymoon-studio",
+      "name_en": "Honeymoon Studio",
+      "name_ar": "هانيمون ستوديو",
+      "emirate": "dubai",
+      "area": "Dubai",
+      "category": "photo_video",
+      "sub_tags": [
+        "female_only_team",
+        "videography"
+      ],
+      "price_from_aed": 18000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "all-female, est. 2015, founder Alena Curly"
+      ],
+      "link": "honeymoonstudio.ae",
+      "name_location_verified": false
+    },
+    {
+      "id": "saskia-marloh",
+      "name_en": "Saskia Marloh Photography",
+      "name_ar": "ساسكيا مارلو",
+      "emirate": "abu_dhabi",
+      "area": "Abu Dhabi",
+      "category": "photo_video",
+      "sub_tags": [
+        "female_only_team",
+        "emirati_weddings",
+        "royal_clients"
+      ],
+      "price_from_aed": 25000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "exclusively female team",
+        "tel +971 56 840 7448"
+      ],
+      "link": "saskiamarloh.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "fishfayce",
+      "name_en": "Fishfayce",
+      "name_ar": "فيشفيس",
+      "emirate": "dubai",
+      "area": "Dubai",
+      "category": "photo_video",
+      "sub_tags": [
+        "female_only_team",
+        "ladies_only_events"
+      ],
+      "price_from_aed": 15000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "multinational all-female shoot + edit team"
+      ],
+      "link": "fishfayce.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "salt-studio",
+      "name_en": "Salt Studio",
+      "name_ar": "سولت ستوديو",
+      "emirate": "dubai",
+      "area": "Dubai / Abu Dhabi",
+      "category": "photo_video",
+      "sub_tags": [
+        "female_lead",
+        "ladies_only_events"
+      ],
+      "price_from_aed": 10000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "female-only wedding events specialist"
+      ],
+      "link": "@saltstudio",
+      "name_location_verified": true
+    },
+    {
+      "id": "the-studio-dubai",
+      "name_en": "The Studio Dubai",
+      "name_ar": "ذا ستوديو دبي",
+      "emirate": "dubai",
+      "area": "Al Quoz 1",
+      "category": "photo_video",
+      "sub_tags": [
+        "female_team_on_request"
+      ],
+      "price_from_aed": 12000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "serves Dubai, AD, Sharjah, Ajman"
+      ],
+      "link": "thestudiodubai.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "michael-cinco",
+      "name_en": "Michael Cinco",
+      "name_ar": "مايكل سينكو",
+      "emirate": "dubai",
+      "area": "Dubai Design District",
+      "category": "couture",
+      "sub_tags": [
+        "haute_couture_bridal",
+        "royal_clients"
+      ],
+      "price_from_aed": 80000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "Gulf royal clientele"
+      ],
+      "link": "michaelcinco.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "amato",
+      "name_en": "Amato Couture (Furne One)",
+      "name_ar": "أماتو كوتور",
+      "emirate": "dubai",
+      "area": "Dubai Design District",
+      "category": "couture",
+      "sub_tags": [
+        "haute_couture_bridal",
+        "rtw_line"
+      ],
+      "price_from_aed": 40000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "avant-garde bridal; Amato Luxe RTW"
+      ],
+      "link": "@amatoofficial",
+      "name_location_verified": true
+    },
+    {
+      "id": "ezra",
+      "name_en": "Ezra Couture",
+      "name_ar": "عزرا كوتور",
+      "emirate": "dubai",
+      "area": "Dubai",
+      "category": "couture",
+      "sub_tags": [
+        "haute_couture_bridal"
+      ],
+      "price_from_aed": 50000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [],
+      "link": "ezracouture.fashion",
+      "name_location_verified": true
+    },
+    {
+      "id": "hamda-al-fahim",
+      "name_en": "Hamda Al Fahim",
+      "name_ar": "حمدة الفهيم",
+      "emirate": "abu_dhabi",
+      "area": "Al Karama, Villa 541",
+      "category": "couture",
+      "sub_tags": [
+        "emirati_designer",
+        "bridal"
+      ],
+      "price_from_aed": 60000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "atelier Mon-Sat"
+      ],
+      "link": "hamdaalfahimofficial.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "hanayen",
+      "name_en": "Hanayen Couture",
+      "name_ar": "حناين",
+      "emirate": "abu_dhabi",
+      "area": "Abu Dhabi",
+      "category": "couture",
+      "sub_tags": [
+        "bridal",
+        "abaya_house",
+        "emirati_founded"
+      ],
+      "price_from_aed": 20000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "est. 1986, pearl & embroidery heritage"
+      ],
+      "link": "hanayen.com",
+      "name_location_verified": false
+    },
+    {
+      "id": "nour-sabi",
+      "name_en": "Nour Sabi",
+      "name_ar": "نور صبي",
+      "emirate": "sharjah",
+      "area": "Sharjah atelier; Dubai & AD boutiques",
+      "category": "couture",
+      "sub_tags": [
+        "bridal_haute_couture"
+      ],
+      "price_from_aed": 25000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "only Sharjah-based couture house on list"
+      ],
+      "link": "noursabi.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "esposa",
+      "name_en": "Esposa Group",
+      "name_ar": "إسبوزا",
+      "emirate": "dubai",
+      "area": "Dubai",
+      "category": "couture",
+      "sub_tags": [
+        "multi_brand_boutique",
+        "accessories"
+      ],
+      "price_from_aed": 12000,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "gowns, shoes, accessories one-stop"
+      ],
+      "link": "esposagroup.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "bait-al-kandora",
+      "name_en": "Bait Al Kandora",
+      "name_ar": "بيت الكندورة",
+      "emirate": "dubai",
+      "area": "Dubai",
+      "category": "groom_tailoring",
+      "sub_tags": [
+        "wedding_kandura",
+        "ghutra",
+        "online"
+      ],
+      "price_from_aed": 500,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "home measurement service",
+        "range AED 500-3,000"
+      ],
+      "link": "baitalkandora.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "dar-al-hay",
+      "name_en": "Dar Al Hay",
+      "name_ar": "دار الهاي",
+      "emirate": "dubai",
+      "area": "Etihad Mall, Galleria Mall (+AD)",
+      "category": "groom_tailoring",
+      "sub_tags": [
+        "custom_kandura",
+        "mobile_tailoring"
+      ],
+      "price_from_aed": 400,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "door-to-door fittings; range AED 400-2,500"
+      ],
+      "link": "@daralhay",
+      "name_location_verified": false
+    },
+    {
+      "id": "national-tailors",
+      "name_en": "National Tailors (Al Madani)",
+      "name_ar": "الخياط الوطني",
+      "emirate": "dubai",
+      "area": "Deira souk",
+      "category": "groom_tailoring",
+      "sub_tags": [
+        "kandura",
+        "bisht",
+        "heritage"
+      ],
+      "price_from_aed": 600,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "oldest tailor in UAE; tailored for Dubai rulers; bisht with zari higher"
+      ],
+      "link": "in-store",
+      "name_location_verified": true
+    },
+    {
+      "id": "royal-catering",
+      "name_en": "Royal Catering",
+      "name_ar": "رويال للضيافة",
+      "emirate": "abu_dhabi",
+      "area": "Musaffah (+Dubai)",
+      "category": "catering",
+      "sub_tags": [
+        "emirati_menus",
+        "ouzi",
+        "full_planning",
+        "halal_only"
+      ],
+      "price_from_aed": 150,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "60,000 meals/day capacity",
+        "hundreds of Emirati weddings",
+        "tel +971 2 496 3200",
+        "est. AED 150-400/person"
+      ],
+      "link": "royalcatering.ae",
+      "name_location_verified": true
+    },
+    {
+      "id": "jic-catering",
+      "name_en": "Al Jazeera International Catering",
+      "name_ar": "الجزيرة العالمية للضيافة",
+      "emirate": "abu_dhabi",
+      "area": "Mussafah",
+      "category": "catering",
+      "sub_tags": [
+        "gulf_wedding_feasts",
+        "halal_only"
+      ],
+      "price_from_aed": 130,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "15+ years, award-winning facility",
+        "est. AED 130-350/person"
+      ],
+      "link": "aljic.ae",
+      "name_location_verified": true
+    },
+    {
+      "id": "capital-catering",
+      "name_en": "Capital Catering+",
+      "name_ar": "كابيتال للضيافة",
+      "emirate": "abu_dhabi",
+      "area": "Abu Dhabi + Al Ain (all 7 emirates)",
+      "category": "catering",
+      "sub_tags": [
+        "emirati_cuisine",
+        "vip",
+        "halal_only"
+      ],
+      "price_from_aed": 150,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "ADNEC Group; 2,500+ weddings/events a year",
+        "Best ME Catering Co. 2025"
+      ],
+      "link": "capitalcateringplus.ae",
+      "name_location_verified": true
+    },
+    {
+      "id": "ekfc-foodcraft",
+      "name_en": "Emirates Flight Catering — Emirati Kitchen",
+      "name_ar": "الإمارات للتموين",
+      "emirate": "dubai",
+      "area": "Dubai",
+      "category": "catering",
+      "sub_tags": [
+        "emirati_chefs",
+        "large_scale",
+        "halal_only"
+      ],
+      "price_from_aed": 180,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "Emirati chef-led menus",
+        "est. AED 180-450/person"
+      ],
+      "link": "emiratesflightcatering.com",
+      "name_location_verified": true
+    },
+    {
+      "id": "bella-entertainment",
+      "name_en": "Bella Entertainment",
+      "name_ar": "بيلا للترفيه",
+      "emirate": "dubai",
+      "area": "UAE-wide",
+      "category": "entertainment",
+      "sub_tags": [
+        "zaffa",
+        "oud",
+        "qanun",
+        "tabla",
+        "gahwaji",
+        "ayala"
+      ],
+      "price_from_aed": 2500,
+      "price_is_estimate": true,
+      "guest_capacity": null,
+      "key_features": [
+        "25+ years, 12+ Arabic act categories",
+        "zaffa AED 2,500-5,000; oud AED 1,500-5,000/set"
+      ],
+      "link": "bella-entertainment.com",
+      "name_location_verified": true
+    }
+  ]
+}

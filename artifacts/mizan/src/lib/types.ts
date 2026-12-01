@@ -10,6 +10,9 @@ export type Service = 'venue' | 'catering' | 'decoration' | 'photo' | 'video' | 
 export type Priority = 'guests' | 'venue' | 'food' | 'photo' | 'decoration' | 'tradition' | 'budget';
 export type DateMode = 'date' | 'timeframe' | 'undecided';
 export type Timeframe = '3m' | '6m' | '12m' | '18m' | 'later';
+export type Emirate = 'abu_dhabi' | 'dubai' | 'sharjah' | 'ajman' | 'ras_al_khaimah' | 'fujairah' | 'umm_al_quwain';
+export type MarriageTrack = 'sharia' | 'civil';
+export type ReceptionFormat = 'separate' | 'joint';
 
 export interface Profile {
   name: string;
@@ -25,6 +28,23 @@ export interface Profile {
   timeframe: Timeframe;
   services: Service[];
   priorities: Priority[];
+  emirate: Emirate;
+  marriageTrack: MarriageTrack;
+  receptionFormat: ReceptionFormat;
+  mahr: number;
+  bothUaeNationals: boolean | null;
+  groomAge: number | null;
+  brideAge: number | null;
+  groomMonthlyIncome: number | null;
+  firstMarriage: boolean | null;
+  abuDhabiFamilyBook: boolean | null;
+  husbandEmployed: boolean | null;
+  creditworthinessApproved: boolean | null;
+  medeEmProgrammeCompleted: boolean | null;
+  noPriorGrantOrGroupWedding: boolean | null;
+  federalGrantApplied: boolean | null;
+  noPriorAdLoan: boolean | null;
+  husbandAbuDhabiResident: boolean | null;
   isSample: boolean;
 }
 

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { seedState, sampleInvitation } from './seed';
-import { rangeFor } from './profile';
+import { seedState, sampleInvitation, VENDORS } from './seed';
+import { allocate, rangeFor } from './profile';
+import { grantSeed } from '@/data';
 import type { AppState, BlueprintCat, BudgetCatId, Expense, LocalGuest, Priority, Task, WeddingStyle } from './types';
 
 const KEY = 'mizan-state-v2';
@@ -67,7 +68,30 @@ export function migrateV1(v1: Any): AppState {
 
 function normalise(parsed: Any): AppState {
   const base = seedState();
-  return { ...base, ...parsed, profile: { ...base.profile, ...parsed.profile }, invitationDraft: { ...sampleInvitation(), ...parsed.invitationDraft } } as AppState;
+  const profile = { ...base.profile, ...parsed.profile };
+  const legacyProfile = !parsed.profile || parsed.profile.receptionFormat === undefined;
+  profile.mahr = Math.min(grantSeed.legal_constants.mahr_total_max_aed, Math.max(0, Number(profile.mahr) || 0));
+  const parsedTasks: Task[] = Array.isArray(parsed.tasks) ? parsed.tasks : base.tasks;
+  const legacySampleTasks = parsedTasks.some((task) => task.source === 'sample');
+  const tasks = legacyProfile || legacySampleTasks
+    ? [
+        ...parsedTasks.filter((task) => task.source === 'custom' || (task.source === 'profile' && task.done)),
+        ...base.tasks.filter((task) => !parsedTasks.some((existing) => existing.suggestKey === task.suggestKey && existing.done)),
+      ]
+    : parsedTasks;
+  const knownVendorIds = new Set(VENDORS.map((vendor) => vendor.id));
+  return {
+    ...base,
+    ...parsed,
+    profile,
+    cats: legacyProfile ? allocate(profile) : parsed.cats ?? base.cats,
+    tasks,
+    expenses: Array.isArray(parsed.expenses) ? parsed.expenses.filter((expense: Any) => !expense.sample) : base.expenses,
+    contributions: Array.isArray(parsed.contributions) ? parsed.contributions.filter((contribution: Any) => !contribution.sample) : base.contributions,
+    favorites: Array.isArray(parsed.favorites) ? parsed.favorites.filter((id: string) => knownVendorIds.has(id)) : base.favorites,
+    compare: Array.isArray(parsed.compare) ? parsed.compare.filter((id: string) => knownVendorIds.has(id)) : base.compare,
+    invitationDraft: { ...sampleInvitation(), ...parsed.invitationDraft },
+  } as AppState;
 }
 
 function load(): { state: AppState; error: boolean } {

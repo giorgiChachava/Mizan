@@ -1,0 +1,276 @@
+{
+  "_meta": {
+    "as_of": "2026-11-15",
+    "currency": "AED",
+    "note": "Planning defaults, not rules. Mahr stored as absolute line (legal cap 50,000), not percentage."
+  },
+  "legal_constants": {
+    "mahr_advance_max": 20000,
+    "mahr_deferred_max": 30000,
+    "mahr_total_max": 50000,
+    "wedding_max_days": 1,
+    "law": "Federal Law No. 21 of 1997"
+  },
+  "budget_tiers": [
+    {
+      "id": "supported",
+      "name_en": "Supported / Medeem-style",
+      "name_ar": "مدعوم",
+      "total_min": 40000,
+      "total_max": 120000,
+      "guests": [
+        100,
+        250
+      ],
+      "venue_path": "CDA free halls / Medeem packages / government halls"
+    },
+    {
+      "id": "intimate",
+      "name_en": "Intimate / Modern",
+      "name_ar": "عصري محدود",
+      "total_min": 80000,
+      "total_max": 150000,
+      "guests": [
+        100,
+        200
+      ],
+      "venue_path": "4-star ballroom or community hall"
+    },
+    {
+      "id": "mid_upper",
+      "name_en": "Mid-to-Upper",
+      "name_ar": "متوسط إلى مرتفع",
+      "total_min": 200000,
+      "total_max": 450000,
+      "guests": [
+        250,
+        500
+      ],
+      "venue_path": "5-star ballroom, separate receptions"
+    },
+    {
+      "id": "luxury",
+      "name_en": "Luxury",
+      "name_ar": "فاخر",
+      "total_min": 500000,
+      "total_max": 1200000,
+      "guests": [
+        500,
+        1000
+      ],
+      "venue_path": "Emirates Palace / Atlantis class"
+    }
+  ],
+  "allocation_pct": {
+    "categories": [
+      {
+        "id": "venue_catering",
+        "en": "Venue & catering",
+        "ar": "القاعة والضيافة",
+        "pct": {
+          "supported": 20,
+          "intimate": 45,
+          "mid_upper": 50,
+          "luxury": 50
+        }
+      },
+      {
+        "id": "kosha_decor",
+        "en": "Kosha & decor",
+        "ar": "الكوشة والديكور",
+        "pct": {
+          "supported": 10,
+          "intimate": 12,
+          "mid_upper": 14,
+          "luxury": 16
+        }
+      },
+      {
+        "id": "photo_video",
+        "en": "Photography & video",
+        "ar": "التصوير",
+        "pct": {
+          "supported": 8,
+          "intimate": 9,
+          "mid_upper": 8,
+          "luxury": 7
+        }
+      },
+      {
+        "id": "mahr_gold",
+        "en": "Mahr & gold/jewellery",
+        "ar": "المهر والذهب",
+        "pct": {
+          "supported": 40,
+          "intimate": 15,
+          "mid_upper": 10,
+          "luxury": 8
+        },
+        "note": "store as absolute AED; mahr capped at 50,000"
+      },
+      {
+        "id": "attire_beauty",
+        "en": "Attire & beauty",
+        "ar": "الأزياء والتجميل",
+        "pct": {
+          "supported": 12,
+          "intimate": 10,
+          "mid_upper": 9,
+          "luxury": 9
+        }
+      },
+      {
+        "id": "entertainment_zaffa",
+        "en": "Entertainment & zaffa",
+        "ar": "الترفيه والزفة",
+        "pct": {
+          "supported": 5,
+          "intimate": 5,
+          "mid_upper": 5,
+          "luxury": 6
+        }
+      },
+      {
+        "id": "invitations_favors",
+        "en": "Invitations & favours",
+        "ar": "الدعوات والهدايا",
+        "pct": {
+          "supported": 5,
+          "intimate": 4,
+          "mid_upper": 4,
+          "luxury": 4
+        }
+      }
+    ],
+    "separate_receptions_multiplier": [
+      1.6,
+      1.8
+    ]
+  },
+  "checklist": [
+    {
+      "offset_months": -12,
+      "id": "khutba_budget",
+      "en": "Khutba / family agreement; set budget tier & mahr",
+      "ar": "الخطبة وتحديد الميزانية والمهر",
+      "alert": false
+    },
+    {
+      "offset_months": -11,
+      "id": "programme_registration",
+      "en": "Register with support programme (DubaiNow Emirati / Medeem / Sharjah Ruler's Court)",
+      "ar": "التسجيل في برنامج الدعم",
+      "alert": false
+    },
+    {
+      "offset_months": -10,
+      "id": "venue_catering",
+      "en": "Book venue + caterer; decide separate vs joint receptions",
+      "ar": "حجز القاعة والضيافة",
+      "alert": false
+    },
+    {
+      "offset_months": -8,
+      "id": "premarital_course",
+      "en": "Premarital preparation course (Edaad / Medeem Centre / CDA)",
+      "ar": "برنامج الإعداد للزواج",
+      "alert": false
+    },
+    {
+      "offset_months": -4,
+      "id": "vendors",
+      "en": "Book kosha, photographer (female team for ladies' hall), zaffa; start couture fittings",
+      "ar": "حجز الكوشة والمصورة والزفة",
+      "alert": false
+    },
+    {
+      "offset_months": -2.5,
+      "id": "medical_screening",
+      "en": "Premarital medical screening (certificate valid 3 months)",
+      "ar": "الفحص الطبي قبل الزواج",
+      "alert": true
+    },
+    {
+      "offset_months": 0,
+      "id": "katb_al_kitab",
+      "en": "Katb Al-Kitab / Milcha at Sharia court or mazoon (eZawaj)",
+      "ar": "عقد القران / الملچة",
+      "alert": true
+    },
+    {
+      "offset_months": 6,
+      "anchor": "contract",
+      "id": "grant_deadline",
+      "en": "FEDERAL MARRIAGE GRANT DEADLINE — apply within 6 months of contract",
+      "ar": "مهلة طلب منحة الزواج",
+      "alert": true
+    },
+    {
+      "offset_months": 12,
+      "anchor": "contract",
+      "id": "ad_loan_deadline",
+      "en": "Abu Dhabi Marriage Loan deadline — within 12 months of contract",
+      "ar": "مهلة قرض الزواج – أبوظبي",
+      "alert": true
+    },
+    {
+      "offset_months": -1,
+      "id": "invitations",
+      "en": "Send WhatsApp invitations; menu & stage sign-off; plan henna night",
+      "ar": "إرسال الدعوات وليلة الحناء",
+      "alert": false
+    },
+    {
+      "offset_months": 0,
+      "id": "wedding_week",
+      "en": "Henna night, groom's reception, ladies' reception, zaffa",
+      "ar": "أسبوع الزفاف",
+      "alert": false
+    },
+    {
+      "offset_months": 12,
+      "anchor": "grant_payout",
+      "id": "grant_proof",
+      "en": "Submit cohabitation acknowledgment or birth certificate to Ministry (grant condition)",
+      "ar": "إثبات الدخول الشرعي",
+      "alert": true
+    }
+  ],
+  "whatsapp_uae_rates": {
+    "effective": "2026-10-01",
+    "source": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing",
+    "per_delivered_message": {
+      "marketing": {
+        "usd": 0.0576,
+        "aed": 0.2115
+      },
+      "utility": {
+        "usd": 0.0157,
+        "aed": 0.0576
+      },
+      "authentication": {
+        "usd": 0.0157,
+        "aed": 0.0576
+      },
+      "authentication_international": {
+        "usd": 0.051
+      },
+      "service_after_free_tier": {
+        "usd": 0.0157,
+        "aed": 0.0576
+      }
+    },
+    "free_service_messages_per_number_per_month": 1000,
+    "utility_in_service_window_charged_since": "2026-10-01",
+    "free_entry_point_window_days": 7,
+    "messaging_limit_unverified_unique_users_24h": 250,
+    "messaging_limit_verified_start": 2000,
+    "next_possible_rate_change": "2027-01-01",
+    "unit_economics_aed_per_guest": {
+      "lean_2msg": 0.27,
+      "standard_4msg": 0.38,
+      "heavy_5msg": 0.75
+    },
+    "category_note": "Invitations to guests = Marketing; post-RSVP confirmations/QR/reminders = Utility"
+  }
+}

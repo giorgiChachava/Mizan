@@ -1,4 +1,4 @@
-import { addDays, addMonths, uid, VENDOR_CATS, VENDORS, type Vendor } from './seed';
+import { addMonths, benchmarkTasks, benchmarkWeights, BENCHMARK_TIERS, uid, VENDOR_CATS, VENDORS, type Vendor } from './seed';
 import type { AppState, Bi, BlueprintCat, BudgetCat, BudgetCatId, GuestRange, Priority, Profile, Service, Task, Timeframe, WeddingStyle } from './types';
 
 const P = (en: string, ar: string): Bi => ({ en, ar });
@@ -21,7 +21,7 @@ export const GUEST_OPTS: Record<GuestRange, Bi & { mid: number }> = {
 };
 export const rangeFor = (n: number): GuestRange => (n < 100 ? 'u100' : n <= 200 ? '100-200' : n <= 350 ? '200-350' : n <= 500 ? '350-500' : '500+');
 
-export const BUDGET_PRESETS = [75000, 150000, 250000, 400000, 650000];
+export const BUDGET_PRESETS = BENCHMARK_TIERS.map((tier) => Math.round((tier.total_min + tier.total_max) / 2));
 
 export const TIMEFRAME_OPTS: Record<Timeframe, Bi & { months: number }> = {
   '3m': { ...P('Within 3 months', 'خلال ٣ أشهر'), months: 3 },
@@ -61,15 +61,14 @@ export function approxDate(p: Profile): string {
 }
 
 /* ---------------- Budget allocation ---------------- */
-const BASE: Record<BudgetCatId, number> = { venue: 26, catering: 24, decoration: 9, photo: 8, clothing: 12, jewellery: 10, invitations: 3, other: 8 };
 const SERVICE_CAT: Partial<Record<Service, BudgetCatId>> = { venue: 'venue', catering: 'catering', decoration: 'decoration', photo: 'photo', clothing: 'clothing', jewellery: 'jewellery', invitations: 'invitations' };
 
 export function allocate(p: Profile): BudgetCat[] {
-  const w = { ...BASE };
+  const w = benchmarkWeights(p.budget, p.receptionFormat === 'separate');
   // Services the couple does not need get a reduced (not zero) share
   (Object.entries(SERVICE_CAT) as [Service, BudgetCatId][]).forEach(([s, c]) => { if (!p.services.includes(s)) w[c] *= 0.3; });
-  if (!p.services.includes('photo') && p.services.includes('video')) w.photo = BASE.photo * 0.8;
-  if (p.services.includes('beauty') && !p.services.includes('clothing')) w.clothing = BASE.clothing * 0.5;
+  if (!p.services.includes('photo') && p.services.includes('video')) w.photo *= 0.8;
+  if (p.services.includes('beauty') && !p.services.includes('clothing')) w.clothing *= 0.5;
   if (p.services.includes('planning')) w.other += 5;
   // Priorities
   const boost: Record<Priority, Partial<Record<BudgetCatId, number>>> = {
@@ -87,43 +86,15 @@ export function allocate(p: Profile): BudgetCat[] {
   const g = Math.max(1, p.guests);
   w.catering *= g > 450 ? 1.2 : g < 120 ? 0.8 : 1;
   const total = Object.values(w).reduce((a, x) => a + x, 0);
-  const ids = Object.keys(BASE) as BudgetCatId[];
+  const ids = Object.keys(w) as BudgetCatId[];
   const out = ids.map((id) => ({ id, allocated: Math.round(((p.budget * w[id]) / total) / 100) * 100 }));
   const diff = p.budget - out.reduce((a, c) => a + c.allocated, 0);
   out[out.length - 1].allocated = Math.max(0, out[out.length - 1].allocated + diff);
   return out;
 }
 
-/* ---------------- Suggested checklist ---------------- */
-interface Suggest { key: string; cat: BlueprintCat; title: string; at: number /* fraction of horizon */; when: (p: Profile) => boolean }
-const has = (s: Service) => (p: Profile) => p.services.includes(s);
-const SUGGESTIONS: Suggest[] = [
-  { key: 'venue-book', cat: 'venue', title: 'Visit and book the venue', at: 0.15, when: has('venue') },
-  { key: 'venue-capacity', cat: 'venue', title: 'Confirm capacity for your guest count', at: 0.2, when: (p) => p.services.includes('venue') && p.guests > 350 },
-  { key: 'venue-separate', cat: 'venue', title: 'Decide on the celebration format that suits both families', at: 0.1, when: (p) => p.style === 'traditional' || p.priorities.includes('tradition') },
-  { key: 'venue-home', cat: 'venue', title: 'Plan the family home or majlis set-up', at: 0.3, when: (p) => p.style === 'intimate' },
-  { key: 'planner', cat: 'venue', title: 'Interview two wedding planners', at: 0.08, when: has('planning') },
-  { key: 'catering-tasting', cat: 'catering', title: 'Arrange a catering tasting', at: 0.3, when: has('catering') },
-  { key: 'catering-coffee', cat: 'catering', title: 'Plan Arabic coffee, dates and welcome hospitality', at: 0.6, when: (p) => p.style === 'traditional' || p.priorities.includes('tradition') || p.priorities.includes('food') },
-  { key: 'catering-count', cat: 'catering', title: 'Send the final headcount to the caterer', at: 0.93, when: has('catering') },
-  { key: 'clothing-dress', cat: 'clothing', title: 'Begin dress and abaya consultations', at: 0.25, when: has('clothing') },
-  { key: 'clothing-groom', cat: 'clothing', title: 'Order groom kandura and bisht', at: 0.6, when: has('clothing') },
-  { key: 'beauty-trial', cat: 'clothing', title: 'Book makeup and hair trial', at: 0.75, when: has('beauty') },
-  { key: 'jewellery-set', cat: 'clothing', title: 'Choose bridal jewellery set', at: 0.45, when: has('jewellery') },
-  { key: 'photo-book', cat: 'photo', title: 'Shortlist and book a photographer', at: 0.25, when: has('photo') },
-  { key: 'video-book', cat: 'photo', title: 'Book a videographer', at: 0.3, when: has('video') },
-  { key: 'photo-shotlist', cat: 'photo', title: 'Share a shot list and privacy preferences', at: 0.85, when: (p) => p.services.includes('photo') || p.services.includes('video') },
-  { key: 'inv-list', cat: 'invitations', title: 'Draft the guest list', at: 0.12, when: () => true },
-  { key: 'inv-send', cat: 'invitations', title: 'Create and send the digital invitation', at: 0.7, when: has('invitations') },
-  { key: 'inv-rsvp', cat: 'invitations', title: 'Follow up on pending RSVPs', at: 0.88, when: (p) => p.priorities.includes('guests') || p.guests > 200 },
-  { key: 'decor-concept', cat: 'decoration', title: 'Agree the decoration concept and stage', at: 0.4, when: has('decoration') },
-  { key: 'decor-final', cat: 'decoration', title: 'Final walkthrough with all vendors', at: 0.96, when: () => true },
-  { key: 'budget-review', cat: 'decoration', title: 'Review budget against quotes', at: 0.5, when: (p) => p.priorities.includes('budget') },
-];
-
 export function suggestedTasks(p: Profile): Task[] {
-  const h = horizonDays(p);
-  return SUGGESTIONS.filter((s) => s.when(p)).map((s) => ({ id: uid(), cat: s.cat, title: s.title, done: false, deadline: addDays(Math.round(h * s.at)), notes: '', source: 'profile' as const, suggestKey: s.key }));
+  return benchmarkTasks(p).map((task) => ({ ...task, id: uid() }));
 }
 
 /**
@@ -148,17 +119,21 @@ export function recommend(s: AppState, limit = 3): Rec[] {
   const recs = VENDORS.map((v) => {
     const meta = VENDOR_CATS[v.cat];
     const reasons: Bi[] = [];
-    let score = v.rating;
+    let score = 0;
     if (p.services.includes(meta.service)) { score += 3; reasons.push(P(`You need ${SERVICE_OPTS[meta.service].en.toLowerCase()}`, `تحتاجون ${SERVICE_OPTS[meta.service].ar}`)); }
     else score -= 4;
     if (meta.priority && p.priorities.includes(meta.priority)) { score += 2; reasons.push(P(`Priority: ${PRIORITY_OPTS[meta.priority].en}`, `أولوية: ${PRIORITY_OPTS[meta.priority].ar}`)); }
-    if (v.styles.includes(p.style)) { score += 2; reasons.push(P(`Suits ${STYLE_OPTS[p.style].en}`, `يناسب ${STYLE_OPTS[p.style].ar}`)); }
     const a = alloc[meta.budget] ?? 0;
-    if (a > 0 && v.packages[0].price <= a) { score += 1.5; reasons.push(P('Fits your allocation', 'ضمن مخصصاتكم')); }
-    else if (a > 0) score -= 2;
-    if (p.priorities.includes('budget') && v.band === 'value') score += 1;
+    const priceBudget = v.cat === 'venue' ? a / Math.max(1, p.guests) : a;
+    if (v.priceFromAED !== null && priceBudget > 0 && v.priceFromAED <= priceBudget) { score += 1.5; reasons.push(P('Within your category allocation', 'ضمن مخصصات الفئة')); }
+    else if (v.priceFromAED !== null && priceBudget > 0) score -= 2;
+    if (p.emirate === v.emirate) { score += 1.5; reasons.push(P('In your selected emirate', 'في الإمارة المحددة')); }
+    if (p.receptionFormat === 'separate' && v.tags.some((tag) => ['separate_halls', 'ladies_only_rooms', 'female_only_team'].includes(tag))) {
+      score += 2;
+      reasons.push(P('Includes a privacy-friendly feature', 'يتضمن ميزة تراعي الخصوصية'));
+    }
     if (v.capacity) {
-      if (v.capacity >= p.guests) { score += 1; reasons.push(P(`Hosts ${p.guests}+ guests`, `يستوعب ${p.guests}+ ضيف`)); }
+      if (v.capacity >= p.guests) { score += 1; reasons.push(P(`Capacity for ${p.guests}+ guests`, `سعة ${p.guests}+ ضيف`)); }
       else score -= 5;
     }
     return { vendor: v, score, reasons: reasons.slice(0, 3) };

@@ -2,12 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import { useApp } from '@/lib/store';
 import { aed, useT } from '@/lib/i18n';
-import { IMG, todayISO } from '@/lib/seed';
+import { addMonths, IMG, todayISO } from '@/lib/seed';
 import { BUDGET_PRESETS, GUEST_OPTS, PRIORITY_OPTS, SERVICE_OPTS, STYLE_OPTS, TIMEFRAME_OPTS, applyProfile, rangeFor } from '@/lib/profile';
-import { Btn, Input } from '@/components/kit';
+import { Btn, Input, Select } from '@/components/kit';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import type { DateMode, GuestRange, Priority, Profile, Service, Timeframe, WeddingStyle } from '@/lib/types';
+import { grantSeed } from '@/data';
+import type { DateMode, Emirate, GuestRange, Priority, Profile, Service, Timeframe, WeddingStyle } from '@/lib/types';
 
 const STEP_IMG = ['hero-stage', 'florals', 'venue', 'jewellery', 'invitation', 'catering', 'attire'];
 
@@ -42,8 +43,37 @@ export function WeddingQuiz() {
     setQuizOpen(false);
   };
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+  const setNullableNumber = (key: 'groomAge' | 'brideAge' | 'groomMonthlyIncome', value: string) => {
+    const n = value === '' ? null : Number(value);
+    setP((x) => ({ ...x, [key]: n !== null && Number.isFinite(n) ? n : null }));
+  };
+  const loadDemoProfile = (kind: 'emirati' | 'expat') => {
+    const demo: Profile = kind === 'emirati'
+      ? {
+          ...state.profile, name: 'Ahmed', partnerName: 'Mariam', lang: 'en', emirate: 'abu_dhabi', marriageTrack: 'sharia',
+          receptionFormat: 'separate', style: 'traditional', guestRange: '200-350', guests: 250, budget: 120000,
+          dateMode: 'date', weddingDate: addMonths(10), timeframe: '12m', mahr: 30000,
+          bothUaeNationals: true, groomAge: 26, brideAge: 24, groomMonthlyIncome: 18000, firstMarriage: true,
+          abuDhabiFamilyBook: true, husbandEmployed: true, creditworthinessApproved: true, medeEmProgrammeCompleted: true,
+          noPriorGrantOrGroupWedding: true, federalGrantApplied: true, noPriorAdLoan: true, husbandAbuDhabiResident: true,
+          isSample: true,
+        }
+      : {
+          ...state.profile, name: 'Alex', partnerName: 'Sam', lang: 'en', emirate: 'dubai', marriageTrack: 'civil',
+          receptionFormat: 'joint', style: 'modern', guestRange: '100-200', guests: 150, budget: 150000,
+          dateMode: 'date', weddingDate: addMonths(10), timeframe: '12m', mahr: 0,
+          bothUaeNationals: false, groomAge: null, brideAge: null, groomMonthlyIncome: null, firstMarriage: null,
+          abuDhabiFamilyBook: false, husbandEmployed: null, creditworthinessApproved: null, medeEmProgrammeCompleted: false,
+          noPriorGrantOrGroupWedding: false, federalGrantApplied: false, noPriorAdLoan: null, husbandAbuDhabiResident: false,
+          isSample: true,
+        };
+    update((s) => applyProfile(s, demo, { reallocate: true }));
+    setQuizOpen(false);
+    toast({ title: t('Demo profile loaded', 'تم تحميل الملف التجريبي'), description: t('You can edit every profile detail at any time.', 'يمكنكم تعديل جميع تفاصيل الملف في أي وقت.') });
+  };
 
   const validate = (): string => {
+    if (step === 0 && p.mahr > grantSeed.legal_constants.mahr_total_max_aed) return t('Mahr cannot exceed AED 50,000 under the configured legal cap.', 'لا يجوز أن يتجاوز المهر ٥٠٬٠٠٠ درهم وفق الحد القانوني المحدد.');
     if (step === 1 && p.style === 'custom' && !p.customStyle.trim()) return t('Describe your style in a few words.', 'صفوا أسلوبكم بكلمات قليلة.');
     if (step === 2) { const n = Number(guestsText); if (!(n >= 1 && n <= 5000)) return t('Enter a guest count between 1 and 5,000.', 'أدخلوا عدد ضيوف بين ١ و٥٠٠٠.'); }
     if (step === 3) { const n = Number(budgetText); if (!(n >= 5000 && n <= 20000000)) return t('Enter a budget between AED 5,000 and 20,000,000.', 'أدخلوا ميزانية بين ٥٠٠٠ و٢٠ مليون درهم.'); }
@@ -120,6 +150,69 @@ export function WeddingQuiz() {
                   ))}
                 </div>
                 {firstVisit && <p className="rounded-xl border border-gold/30 bg-gold/5 p-3 text-xs text-muted-foreground">{t('Behind this window is a sample wedding so you can see Mizan in action. Your answers personalise it; your own tasks and expenses are never deleted.', 'خلف هذه النافذة زفاف تجريبي لتروا ميزان أثناء العمل. إجاباتكم تخصصه، ولن تحذف مهامكم أو مصاريفكم أبداً.')}</p>}
+                <div className="rounded-2xl border border-border bg-card p-4">
+                  <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('UAE wedding profile', 'ملف الزواج في الإمارات')}</div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block space-y-1.5 text-xs"><span>{t('Emirate', 'الإمارة')}</span>
+                      <Select data-testid="select-profile-emirate" value={p.emirate} onChange={(e) => setP({ ...p, emirate: e.target.value as Emirate })}>
+                        <option value="abu_dhabi">{t('Abu Dhabi', 'أبوظبي')}</option><option value="dubai">{t('Dubai', 'دبي')}</option><option value="sharjah">{t('Sharjah', 'الشارقة')}</option><option value="ajman">{t('Ajman', 'عجمان')}</option><option value="ras_al_khaimah">{t('Ras Al Khaimah', 'رأس الخيمة')}</option><option value="fujairah">{t('Fujairah', 'الفجيرة')}</option><option value="umm_al_quwain">{t('Umm Al Quwain', 'أم القيوين')}</option>
+                      </Select>
+                    </label>
+                    <label className="block space-y-1.5 text-xs"><span>{t('Marriage track', 'مسار الزواج')}</span>
+                      <Select data-testid="select-marriage-track" value={p.marriageTrack} onChange={(e) => setP({ ...p, marriageTrack: e.target.value as Profile['marriageTrack'] })}>
+                        <option value="sharia">{t('Sharia / Islamic Court', 'المحكمة الشرعية')}</option><option value="civil">{t('Civil Marriage', 'زواج مدني')}</option>
+                      </Select>
+                    </label>
+                    <label className="block space-y-1.5 text-xs"><span>{t('Reception format', 'شكل الاستقبال')}</span>
+                      <Select data-testid="select-reception-format" value={p.receptionFormat} onChange={(e) => setP({ ...p, receptionFormat: e.target.value as Profile['receptionFormat'] })}>
+                        <option value="separate">{t("Separate Men's & Women's Receptions", 'استقبال منفصل للرجال والنساء')}</option><option value="joint">{t('Joint Celebration', 'احتفال مشترك')}</option>
+                      </Select>
+                    </label>
+                    <label className="block space-y-1.5 text-xs"><span>{t('Mahr (AED; maximum AED 50,000)', 'المهر (درهم؛ الحد الأقصى ٥٠٬٠٠٠)')}</span>
+                      <Input data-testid="input-mahr" type="number" min={0} max={grantSeed.legal_constants.mahr_total_max_aed} value={p.mahr} onChange={(e) => setP({ ...p, mahr: Math.max(0, Number(e.target.value) || 0) })} />
+                    </label>
+                    <label className="block space-y-1.5 text-xs sm:col-span-2"><span>{t('Are both partners UAE nationals?', 'هل كلا الزوجين مواطنان إماراتيان؟')}</span>
+                      <Select data-testid="select-nationality" value={p.bothUaeNationals === null ? 'unknown' : String(p.bothUaeNationals)} onChange={(e) => setP({ ...p, bothUaeNationals: e.target.value === 'unknown' ? null : e.target.value === 'true' })}>
+                        <option value="unknown">{t('Not specified', 'غير محدد')}</option><option value="true">{t('Yes, both', 'نعم، كلاهما')}</option><option value="false">{t('No / mixed-nationality couple', 'لا / جنسيات مختلفة')}</option>
+                      </Select>
+                    </label>
+                  </div>
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-xs text-forest">{t('Optional grant eligibility details', 'تفاصيل اختيارية لأهلية المنح')}</summary>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <label className="space-y-1 text-xs">{t('Groom age', 'عمر الزوج')}<Input type="number" min={18} value={p.groomAge ?? ''} onChange={(e) => setNullableNumber('groomAge', e.target.value)} /></label>
+                      <label className="space-y-1 text-xs">{t('Bride age', 'عمر الزوجة')}<Input type="number" min={18} value={p.brideAge ?? ''} onChange={(e) => setNullableNumber('brideAge', e.target.value)} /></label>
+                      <label className="space-y-1 text-xs">{t('Groom net monthly income (AED)', 'صافي الدخل الشهري للزوج (درهم)')}<Input type="number" min={0} value={p.groomMonthlyIncome ?? ''} onChange={(e) => setNullableNumber('groomMonthlyIncome', e.target.value)} /></label>
+                      <label className="space-y-1 text-xs">{t('First marriage for groom?', 'هل هذا الزواج الأول للزوج؟')}
+                        <Select value={p.firstMarriage === null ? 'unknown' : String(p.firstMarriage)} onChange={(e) => setP({ ...p, firstMarriage: e.target.value === 'unknown' ? null : e.target.value === 'true' })}><option value="unknown">{t('Not specified', 'غير محدد')}</option><option value="true">{t('Yes', 'نعم')}</option><option value="false">{t('No', 'لا')}</option></Select>
+                      </label>
+                      <label className="space-y-1 text-xs">{t('Abu Dhabi family book?', 'هل يوجد دفتر عائلة أبوظبي؟')}
+                        <Select value={p.abuDhabiFamilyBook === null ? 'unknown' : String(p.abuDhabiFamilyBook)} onChange={(e) => setP({ ...p, abuDhabiFamilyBook: e.target.value === 'unknown' ? null : e.target.value === 'true' })}><option value="unknown">{t('Not specified', 'غير محدد')}</option><option value="true">{t('Yes', 'نعم')}</option><option value="false">{t('No', 'لا')}</option></Select>
+                      </label>
+                      <label className="space-y-1 text-xs">{t('Medeem programme completed?', 'هل اكتمل برنامج مديم؟')}
+                        <Select value={p.medeEmProgrammeCompleted === null ? 'unknown' : String(p.medeEmProgrammeCompleted)} onChange={(e) => setP({ ...p, medeEmProgrammeCompleted: e.target.value === 'unknown' ? null : e.target.value === 'true' })}><option value="unknown">{t('Not specified', 'غير محدد')}</option><option value="true">{t('Yes', 'نعم')}</option><option value="false">{t('No', 'لا')}</option></Select>
+                      </label>
+                      <label className="space-y-1 text-xs">{t('No previous marriage grant or group wedding?', 'هل لم يسبق الحصول على منحة أو المشاركة في عرس جماعي؟')}
+                        <Select value={p.noPriorGrantOrGroupWedding === null ? 'unknown' : String(p.noPriorGrantOrGroupWedding)} onChange={(e) => setP({ ...p, noPriorGrantOrGroupWedding: e.target.value === 'unknown' ? null : e.target.value === 'true' })}><option value="unknown">{t('Not specified', 'غير محدد')}</option><option value="true">{t('Yes', 'نعم')}</option><option value="false">{t('No', 'لا')}</option></Select>
+                      </label>
+                      <label className="space-y-1 text-xs">{t('Federal grant applied for?', 'هل تم التقديم على المنحة الاتحادية؟')}
+                        <Select value={p.federalGrantApplied === null ? 'unknown' : String(p.federalGrantApplied)} onChange={(e) => setP({ ...p, federalGrantApplied: e.target.value === 'unknown' ? null : e.target.value === 'true' })}><option value="unknown">{t('Not specified', 'غير محدد')}</option><option value="true">{t('Yes', 'نعم')}</option><option value="false">{t('No', 'لا')}</option></Select>
+                      </label>
+                      <label className="space-y-1 text-xs">{t('No previous Abu Dhabi marriage loan?', 'هل لم يسبق الحصول على قرض زواج من أبوظبي؟')}
+                        <Select value={p.noPriorAdLoan === null ? 'unknown' : String(p.noPriorAdLoan)} onChange={(e) => setP({ ...p, noPriorAdLoan: e.target.value === 'unknown' ? null : e.target.value === 'true' })}><option value="unknown">{t('Not specified', 'غير محدد')}</option><option value="true">{t('Yes', 'نعم')}</option><option value="false">{t('No', 'لا')}</option></Select>
+                      </label>
+                      <label className="space-y-1 text-xs">{t('Husband resident in Abu Dhabi?', 'هل الزوج مقيم في أبوظبي؟')}
+                        <Select value={p.husbandAbuDhabiResident === null ? 'unknown' : String(p.husbandAbuDhabiResident)} onChange={(e) => setP({ ...p, husbandAbuDhabiResident: e.target.value === 'unknown' ? null : e.target.value === 'true' })}><option value="unknown">{t('Not specified', 'غير محدد')}</option><option value="true">{t('Yes', 'نعم')}</option><option value="false">{t('No', 'لا')}</option></Select>
+                      </label>
+                    </div>
+                  </details>
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                    <span className="me-auto text-xs font-medium text-muted-foreground">{t('Load Demo Profile', 'تحميل ملف تجريبي')}</span>
+                    <Btn size="sm" variant="outline" data-testid="button-demo-emirati" onClick={() => loadDemoProfile('emirati')}>{t('Emirati Couple — Abu Dhabi (Eligible for Federal Grant + AD Loan + Medeem)', 'زوجان إماراتيان — أبوظبي (مؤهلان للمنحة الاتحادية + قرض أبوظبي + مديم)')}</Btn>
+                    <Btn size="sm" variant="ghost" data-testid="button-demo-expat" onClick={() => loadDemoProfile('expat')}>{t('Expat Couple — Dubai (Civil Track)', 'زوجان مقيمان — دبي (زواج مدني)')}</Btn>
+                  </div>
+                  <p className="mt-2 text-[10px] text-muted-foreground">{t('Demo eligibility is based on the sample answers only and is not an approval or guarantee.', 'أهلية الملف التجريبي مبنية على إجابات نموذجية ولا تمثل موافقة أو ضماناً.')}</p>
+                </div>
               </div>
             )}
 

@@ -6,6 +6,7 @@ import { useT, aed, fmtDate } from '@/lib/i18n';
 import { daysUntil, outstandingOf } from '@/lib/calc';
 import { effectiveDate, TIMEFRAME_OPTS } from '@/lib/profile';
 import { WeddingQuiz } from '@/components/quiz';
+import { PolicyCopilot } from '@/components/policy-copilot';
 import { cn } from '@/lib/utils';
 
 export const NAV = [
@@ -110,7 +111,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {/* Demo banner */}
         <div data-testid="text-demo-banner" className="flex items-center justify-center gap-2 bg-forest px-4 py-2 text-center text-[11px] font-medium tracking-wide text-ivory/90">
           <span className="rounded-sm bg-gold px-1.5 py-0.5 text-[10px] font-bold text-forest">DEMO</span>
-          <span>{t('Demo — vendors, prices, ratings and items marked Sample are fictional. Your own entries stay in this browser.', 'عرض تجريبي — المزودون والأسعار والتقييمات والعناصر المعلّمة "مثال" خيالية. بياناتكم تبقى في هذا المتصفح.')}</span>
+          <span>{t('Planning demo — UAE vendors and market estimates come from the supplied data; your profile and entries stay in this browser.', 'عرض تخطيطي — مزودو الإمارات وتقديرات السوق من البيانات المرفقة؛ يبقى ملفكم ومدخلاتكم في هذا المتصفح.')}</span>
         </div>
         {storageError && (
           <div className="flex items-center justify-center gap-2 bg-clay/10 px-4 py-2 text-xs text-clay">
@@ -180,6 +181,7 @@ export function Shell({ children }: { children: ReactNode }) {
         ))}
       </nav>
       <WeddingQuiz />
+      <PolicyCopilot />
     </div>
   );
 }

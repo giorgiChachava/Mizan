@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'wouter';
 import { CalendarDays, Check, MapPin, RefreshCw } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { getGetPublicInvitationQueryKey, useGetPublicInvitation, useSubmitRsvp, type RsvpReceipt } from '@workspace/api-client-react';
 import { InvitationCard, formatInviteDate, formatInviteTime } from '@/components/invitation-card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,6 +16,7 @@ export default function InvitePage() {
   const { token = '' } = useParams<{ token: string }>();
   const q = useGetPublicInvitation(token, { query: { queryKey: getGetPublicInvitationQueryKey(token), enabled: !!token, retry: (n, e) => (e as { status?: number })?.status !== 404 && n < 2 } });
   const inv = q.data;
+  const separateReceptions = new URLSearchParams(window.location.search).get('reception') === 'separate';
   const [lang, setLang] = useState<'en' | 'ar'>('en');
   useEffect(() => { if (inv) setLang(inv.language); }, [inv]);
   useEffect(() => {
@@ -60,7 +62,7 @@ export default function InvitePage() {
                 <div className="flex items-start gap-3 text-sm text-forest"><CalendarDays className="mt-0.5 h-4 w-4 text-gold" /><div>{formatInviteDate(inv.date, lang)}<div className="text-charcoal/60">{formatInviteTime(inv.time, lang)}</div></div></div>
                 <div className="mt-3 flex items-start gap-3 text-sm text-forest"><MapPin className="mt-0.5 h-4 w-4 text-gold" /><div>{inv.venue}<div className="text-charcoal/60">{inv.location}</div></div></div>
               </div>
-              <RsvpForm token={token} allowPlusOnes={inv.allowPlusOnes} maxParty={inv.maxParty} t={t} />
+              <RsvpForm token={token} allowPlusOnes={inv.allowPlusOnes} maxParty={inv.maxParty} separateReceptions={separateReceptions} t={t} />
             </div>
           </div>
         )}
@@ -69,7 +71,7 @@ export default function InvitePage() {
   );
 }
 
-function RsvpForm({ token, allowPlusOnes, maxParty, t }: { token: string; allowPlusOnes: boolean; maxParty: number; t: (en: string, ar: string) => string }) {
+function RsvpForm({ token, allowPlusOnes, maxParty, separateReceptions, t }: { token: string; allowPlusOnes: boolean; maxParty: number; separateReceptions: boolean; t: (en: string, ar: string) => string }) {
   const [stored, setStored] = useState<Stored | null>(() => readStored(token));
   const [editing, setEditing] = useState(!stored);
   const [name, setName] = useState(stored?.name ?? '');
@@ -103,6 +105,18 @@ function RsvpForm({ token, allowPlusOnes, maxParty, t }: { token: string; allowP
         <div className="grid h-10 w-10 place-items-center rounded-full bg-gold text-forest"><Check className="h-5 w-5" /></div>
         <h2 className="mt-4 font-serif text-3xl">{stored.status === 'attending' ? t('Thank you, we look forward to seeing you', 'شكراً لكم، نتطلع لرؤيتكم') : t('Thank you for letting us know', 'شكراً لإبلاغنا')}</h2>
         <p className="mt-2 text-sm text-ivory/75">{stored.status === 'attending' ? t(`Reply recorded for ${stored.name}: ${stored.attendees} attending.`, `تم تسجيل رد ${stored.name}: ${stored.attendees} سيحضرون.`) : t(`Reply recorded for ${stored.name}: unable to attend.`, `تم تسجيل رد ${stored.name}: يعتذر عن الحضور.`)}</p>
+        {stored.status === 'attending' && (
+          <div data-testid="card-entry-pass" className="mt-5 rounded-2xl bg-ivory p-4 text-center text-forest">
+            <h3 className="font-serif text-2xl">{t('QR Entry Pass', 'تصريح الدخول عبر QR')}</h3>
+            <p className="mt-1 text-sm font-medium">{stored.name}</p>
+            <p className="text-xs text-charcoal/65">{t(`Party size: ${stored.attendees}`, `عدد الحضور: ${stored.attendees}`)}</p>
+            <div className="mx-auto my-3 grid w-fit place-items-center rounded-xl bg-white p-3">
+              <QRCodeSVG value={JSON.stringify({ invitation: token, guest: stored.name, partySize: stored.attendees })} size={180} level="M" includeMargin aria-label={t('QR entry pass code', 'رمز تصريح الدخول')} />
+            </div>
+            {separateReceptions && <span className="inline-flex rounded-full border border-clay/30 bg-clay/10 px-3 py-1 text-xs font-semibold text-clay">{t('Ladies Hall — No Photography', 'قاعة السيدات — يمنع التصوير')}</span>}
+            <p className="mt-3 text-[11px] text-charcoal/65">{t('Planned with Mizan (ميزان)', 'تم التخطيط مع ميزان (Mizan)')}</p>
+          </div>
+        )}
         <button data-testid="button-rsvp-change" onClick={() => setEditing(true)} className="mt-5 text-sm text-gold underline-offset-4 hover:underline">{t('Change my reply', 'تغيير ردي')}</button>
       </div>
     );
