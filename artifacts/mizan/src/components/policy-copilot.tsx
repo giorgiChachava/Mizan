@@ -3,17 +3,19 @@ import { Bot, CalendarPlus, MessageCircle, Send, X } from 'lucide-react';
 import { Link } from 'wouter';
 import { useApp } from '@/lib/store';
 import { aed, useT } from '@/lib/i18n';
-import { deadlineTasksForProfile, policyReply } from '@/lib/policy';
-import { IMG, uid } from '@/lib/seed';
+import { buildPolicyGrounding, deadlineTasksForProfile, policyReply } from '@/lib/policy';
+import { IMG, uid, VENDORS, type Vendor } from '@/lib/seed';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { useAskMizanChat, type MizanChatBody } from '@workspace/api-client-react';
 
 type Message = {
   id: string;
   role: 'user' | 'assistant';
   text: string;
-  vendors?: ReturnType<typeof policyReply>['vendors'];
+  vendors?: Vendor[];
   canAddDeadlines?: boolean;
+  offline?: boolean;
 };
 
 export function PolicyCopilot() {
@@ -23,19 +25,50 @@ export function PolicyCopilot() {
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [added, setAdded] = useState(false);
+  const chat = useAskMizanChat();
 
-  const submit = (event?: FormEvent) => {
+  const submit = async (event?: FormEvent, suggestion?: string) => {
     event?.preventDefault();
-    const text = draft.trim();
+    const text = (suggestion ?? draft).trim();
     if (!text) return;
-    const reply = policyReply(text, state.profile, lang === 'ar');
-    setMessages((current) => [
-      ...current,
-      { id: uid(), role: 'user', text },
-      { id: uid(), role: 'assistant', ...reply },
-    ]);
+    const userMessage: Message = { id: uid(), role: 'user', text };
+    const requestMessages = [
+      ...messages.map(({ role, text: content }) => ({ role, content: content.slice(0, 2000) })),
+      { role: 'user' as const, content: text },
+    ].slice(-12);
+    setMessages((current) => [...current, userMessage]);
     setDraft('');
     setAdded(false);
+    const language = /[\u0600-\u06ff]/.test(text) ? 'ar' : lang;
+    const fallback = () => {
+      const reply = policyReply(text, state.profile, language === 'ar');
+      setMessages((current) => [...current, { id: uid(), role: 'assistant', ...reply, offline: true }]);
+    };
+    try {
+      const body: MizanChatBody = {
+        messages: requestMessages,
+        language,
+        profile: state.profile,
+        grounding: buildPolicyGrounding(text, state.profile),
+      };
+      const response = await chat.mutateAsync({ data: body });
+      if (response.mode === 'fallback') {
+        fallback();
+        return;
+      }
+      const vendors = response.vendorIds
+        .map((id) => VENDORS.find((vendor) => vendor.id === id))
+        .filter((vendor): vendor is Vendor => vendor !== undefined);
+      setMessages((current) => [...current, {
+        id: uid(),
+        role: 'assistant',
+        text: response.text,
+        vendors,
+        canAddDeadlines: response.canAddDeadlines,
+      }]);
+    } catch {
+      fallback();
+    }
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey) {
@@ -56,6 +89,9 @@ export function PolicyCopilot() {
     setAdded(true);
     toast({ title: t('Deadlines added to your checklist', 'تمت إضافة المواعيد إلى قائمتكم') });
   };
+  const suggestions = lang === 'ar'
+    ? ['هل أستحق منحة الزواج الاتحادية؟', 'مصورات نسائيات في دبي', 'هل عرض ضيافة بقيمة ٦٠٬٠٠٠ درهم مناسب؟', 'ما مدة صلاحية فحص ما قبل الزواج؟']
+    : ['Am I eligible for the federal grant?', 'Female-only photographers in Dubai', 'Is a catering quote of AED 60,000 reasonable?', 'How long is premarital screening valid?'];
 
   return (
     <>
@@ -65,15 +101,21 @@ export function PolicyCopilot() {
             <span className="grid h-9 w-9 place-items-center rounded-full bg-gold/15 text-gold"><Bot className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
               <h2 className="truncate text-sm font-semibold">{t('Mizan AI Policy & Planning Copilot', 'مساعد ميزان للسياسات والتخطيط')}</h2>
-              <p className="text-[11px] text-ivory/65">{t('Grounded in your profile and UAE data seeds', 'يعتمد على ملفكم وبيانات الإمارات')}</p>
+              <p className="text-[11px] text-ivory/65">{t('Your question and relevant plan details may be processed by the configured AI provider.', 'قد تتم معالجة سؤالكم وتفاصيل الخطة ذات الصلة لدى مزود الذكاء الاصطناعي المُعدّ.')}</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label={t('Close assistant', 'إغلاق المساعد')} className="rounded-full p-2 hover:bg-ivory/10"><X className="h-4 w-4" /></button>
           </header>
           <div className="flex-1 space-y-3 overflow-y-auto p-3" aria-live="polite">
-            {messages.length === 0 && <p className="rounded-2xl bg-gold/10 p-3 text-sm text-forest">{t('Ask about grant eligibility, a legal deadline, a vendor match, or paste a quote for a benchmark review.', 'اسألوا عن أهلية المنح والمواعيد القانونية أو مطابقة المزودين، أو أرسلوا عرض سعر لمراجعته.')}</p>}
+            {messages.length === 0 && <div className="space-y-3">
+              <p className="rounded-2xl bg-gold/10 p-3 text-sm text-forest">{t('Ask about grant eligibility, a legal deadline, a vendor match, or paste a quote for a benchmark review.', 'اسألوا عن أهلية المنح والمواعيد القانونية أو مطابقة المزودين، أو أرسلوا عرض سعر لمراجعته.')}</p>
+              <div className="flex flex-wrap gap-2">
+                {suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={chat.isPending} onClick={() => void submit(undefined, suggestion)} className="rounded-full border border-gold/40 bg-card px-3 py-1.5 text-xs text-forest hover:border-gold disabled:opacity-50">{suggestion}</button>)}
+              </div>
+            </div>}
             {messages.map((message) => (
               <article key={message.id} className={cn('max-w-[95%] rounded-2xl p-3 text-sm', message.role === 'user' ? 'ms-auto bg-forest text-ivory' : 'bg-muted text-forest')} dir={/[\u0600-\u06ff]/.test(message.text) ? 'rtl' : 'auto'}>
                 <p className="whitespace-pre-line leading-relaxed">{message.text}</p>
+                {message.offline && <span className="mt-2 inline-block rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">{t('Offline mode', 'وضع عدم الاتصال')}</span>}
                 {message.canAddDeadlines && (
                   <button type="button" data-testid="button-add-policy-deadlines" onClick={addDeadlines} disabled={added} className="mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-gold px-3 text-xs font-medium text-forest disabled:opacity-60">
                     <CalendarPlus className="h-4 w-4" />{added ? t('Deadlines added', 'تمت إضافة المواعيد') : t('Add Deadlines to Checklist', 'إضافة المواعيد إلى القائمة')}
@@ -94,10 +136,11 @@ export function PolicyCopilot() {
                 </div>}
               </article>
             ))}
+            {chat.isPending && <article aria-label={t('Assistant is typing', 'المساعد يكتب')} className="w-fit rounded-2xl bg-muted px-3 py-2 text-sm text-muted-foreground"><span className="animate-pulse">{t('Mizan is thinking…', 'ميزان يفكر…')}</span></article>}
           </div>
           <form onSubmit={submit} className="flex items-end gap-2 border-t border-border p-3">
             <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={onKeyDown} rows={2} maxLength={2000} placeholder={t('Ask or paste a vendor quote…', 'اسألوا أو الصقوا عرض سعر…')} aria-label={t('Message the copilot', 'أرسلوا رسالة للمساعد')} className="min-h-11 flex-1 resize-none rounded-2xl border border-input bg-ivory/60 px-3 py-2 text-sm text-forest outline-none focus:border-gold focus:ring-2 focus:ring-gold/25" />
-            <button type="submit" disabled={!draft.trim()} aria-label={t('Send message', 'إرسال الرسالة')} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-ivory disabled:opacity-40"><Send className="h-4 w-4" /></button>
+            <button type="submit" disabled={!draft.trim() || chat.isPending} aria-label={t('Send message', 'إرسال الرسالة')} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-ivory disabled:opacity-40"><Send className="h-4 w-4" /></button>
           </form>
         </section>
       )}

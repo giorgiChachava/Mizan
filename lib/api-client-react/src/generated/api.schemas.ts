@@ -199,6 +199,290 @@ export interface AssistantReply {
   mode: AssistantReplyMode;
 }
 
+export type MizanChatMessageRole = typeof MizanChatMessageRole[keyof typeof MizanChatMessageRole];
+
+
+export const MizanChatMessageRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export interface MizanChatMessage {
+  role: MizanChatMessageRole;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  content: string;
+}
+
+export type MizanChatProfileLang = typeof MizanChatProfileLang[keyof typeof MizanChatProfileLang];
+
+
+export const MizanChatProfileLang = {
+  en: 'en',
+  ar: 'ar',
+} as const;
+
+export type MizanChatProfileStyle = typeof MizanChatProfileStyle[keyof typeof MizanChatProfileStyle];
+
+
+export const MizanChatProfileStyle = {
+  traditional: 'traditional',
+  modern: 'modern',
+  classic: 'classic',
+  grand: 'grand',
+  intimate: 'intimate',
+  custom: 'custom',
+} as const;
+
+export type MizanChatProfileGuestRange = typeof MizanChatProfileGuestRange[keyof typeof MizanChatProfileGuestRange];
+
+
+export const MizanChatProfileGuestRange = {
+  u100: 'u100',
+  '100-200': '100-200',
+  '200-350': '200-350',
+  '350-500': '350-500',
+  '500+': '500+',
+} as const;
+
+export type MizanChatProfileDateMode = typeof MizanChatProfileDateMode[keyof typeof MizanChatProfileDateMode];
+
+
+export const MizanChatProfileDateMode = {
+  date: 'date',
+  timeframe: 'timeframe',
+  undecided: 'undecided',
+} as const;
+
+export type MizanChatProfileTimeframe = typeof MizanChatProfileTimeframe[keyof typeof MizanChatProfileTimeframe];
+
+
+export const MizanChatProfileTimeframe = {
+  '3m': '3m',
+  '6m': '6m',
+  '12m': '12m',
+  '18m': '18m',
+  later: 'later',
+} as const;
+
+export type MizanChatProfileServicesItem = typeof MizanChatProfileServicesItem[keyof typeof MizanChatProfileServicesItem];
+
+
+export const MizanChatProfileServicesItem = {
+  venue: 'venue',
+  catering: 'catering',
+  decoration: 'decoration',
+  photo: 'photo',
+  video: 'video',
+  beauty: 'beauty',
+  clothing: 'clothing',
+  jewellery: 'jewellery',
+  planning: 'planning',
+  invitations: 'invitations',
+} as const;
+
+export type MizanChatProfilePrioritiesItem = typeof MizanChatProfilePrioritiesItem[keyof typeof MizanChatProfilePrioritiesItem];
+
+
+export const MizanChatProfilePrioritiesItem = {
+  guests: 'guests',
+  venue: 'venue',
+  food: 'food',
+  photo: 'photo',
+  decoration: 'decoration',
+  tradition: 'tradition',
+  budget: 'budget',
+} as const;
+
+export type MizanChatProfileEmirate = typeof MizanChatProfileEmirate[keyof typeof MizanChatProfileEmirate];
+
+
+export const MizanChatProfileEmirate = {
+  abu_dhabi: 'abu_dhabi',
+  dubai: 'dubai',
+  sharjah: 'sharjah',
+  ajman: 'ajman',
+  ras_al_khaimah: 'ras_al_khaimah',
+  fujairah: 'fujairah',
+  umm_al_quwain: 'umm_al_quwain',
+} as const;
+
+export type MizanChatProfileMarriageTrack = typeof MizanChatProfileMarriageTrack[keyof typeof MizanChatProfileMarriageTrack];
+
+
+export const MizanChatProfileMarriageTrack = {
+  sharia: 'sharia',
+  civil: 'civil',
+} as const;
+
+export type MizanChatProfileReceptionFormat = typeof MizanChatProfileReceptionFormat[keyof typeof MizanChatProfileReceptionFormat];
+
+
+export const MizanChatProfileReceptionFormat = {
+  separate: 'separate',
+  joint: 'joint',
+} as const;
+
+export interface MizanChatProfile {
+  /** @maxLength 60 */
+  name: string;
+  /** @maxLength 60 */
+  partnerName: string;
+  lang: MizanChatProfileLang;
+  style: MizanChatProfileStyle;
+  /** @maxLength 200 */
+  customStyle: string;
+  guestRange: MizanChatProfileGuestRange;
+  /**
+     * @minimum 1
+     * @maximum 5000
+     */
+  guests: number;
+  /** @minimum 0 */
+  budget: number;
+  dateMode: MizanChatProfileDateMode;
+  /** @maxLength 10 */
+  weddingDate: string;
+  timeframe: MizanChatProfileTimeframe;
+  services: MizanChatProfileServicesItem[];
+  priorities: MizanChatProfilePrioritiesItem[];
+  emirate: MizanChatProfileEmirate;
+  marriageTrack: MizanChatProfileMarriageTrack;
+  receptionFormat: MizanChatProfileReceptionFormat;
+  /**
+     * @minimum 0
+     * @maximum 50000
+     */
+  mahr: number;
+  /** @nullable */
+  bothUaeNationals: boolean | null;
+  /**
+     * @minimum 18
+     * @nullable
+     */
+  groomAge: number | null;
+  /**
+     * @minimum 18
+     * @nullable
+     */
+  brideAge: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  groomMonthlyIncome: number | null;
+  /** @nullable */
+  firstMarriage: boolean | null;
+  /** @nullable */
+  abuDhabiFamilyBook: boolean | null;
+  /** @nullable */
+  husbandEmployed: boolean | null;
+  /** @nullable */
+  creditworthinessApproved: boolean | null;
+  /** @nullable */
+  medeEmProgrammeCompleted: boolean | null;
+  /** @nullable */
+  noPriorGrantOrGroupWedding: boolean | null;
+  /** @nullable */
+  federalGrantApplied: boolean | null;
+  /** @nullable */
+  noPriorAdLoan: boolean | null;
+  /** @nullable */
+  husbandAbuDhabiResident: boolean | null;
+  isSample: boolean;
+}
+
+export interface MizanChatVendor {
+  /** @maxLength 120 */
+  id: string;
+  /** @maxLength 200 */
+  name: string;
+  /** @maxLength 200 */
+  nameAr: string;
+  /** @maxLength 80 */
+  cat: string;
+  /** @maxLength 80 */
+  emirate: string;
+  /** @maxLength 160 */
+  area: string;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  priceFromAED: number | null;
+  priceIsEstimate: boolean;
+  /**
+     * @maxItems 30
+     * @items.maxLength 80
+     */
+  tags: string[];
+}
+
+export interface MizanChatBudgetAllocation {
+  /** @maxLength 80 */
+  id: string;
+  /** @minimum 0 */
+  amountAED: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  percentage: number;
+}
+
+export type MizanChatGroundingGrantChecks = { [key: string]: unknown };
+
+export interface MizanChatGrounding {
+  grantChecks: MizanChatGroundingGrantChecks;
+  /** @maxItems 8 */
+  vendorShortlist: MizanChatVendor[];
+  /** @maxItems 30 */
+  budgetAllocation: MizanChatBudgetAllocation[];
+  /** @maxLength 2000 */
+  quoteAudit?: string;
+}
+
+export type MizanChatBodyLanguage = typeof MizanChatBodyLanguage[keyof typeof MizanChatBodyLanguage];
+
+
+export const MizanChatBodyLanguage = {
+  en: 'en',
+  ar: 'ar',
+} as const;
+
+export interface MizanChatBody {
+  /**
+     * @minItems 1
+     * @maxItems 12
+     */
+  messages: MizanChatMessage[];
+  language: MizanChatBodyLanguage;
+  profile: MizanChatProfile;
+  grounding: MizanChatGrounding;
+}
+
+export type MizanChatResponseMode = typeof MizanChatResponseMode[keyof typeof MizanChatResponseMode];
+
+
+export const MizanChatResponseMode = {
+  ai: 'ai',
+  fallback: 'fallback',
+} as const;
+
+export interface MizanChatResponse {
+  /** @maxLength 6000 */
+  text: string;
+  /**
+     * @maxItems 5
+     * @items.maxLength 120
+     */
+  vendorIds: string[];
+  canAddDeadlines: boolean;
+  mode: MizanChatResponseMode;
+}
+
 export interface HealthStatus {
   status: string;
 }

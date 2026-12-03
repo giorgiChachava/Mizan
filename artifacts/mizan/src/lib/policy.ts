@@ -1,4 +1,5 @@
 import { benchmarkSeed, grantSeed } from '@/data';
+import type { MizanChatBody } from '@workspace/api-client-react';
 import { BENCHMARK_TIERS, VENDORS, VENDOR_CATS, benchmarkTasks, type Vendor, type VendorCat } from './seed';
 import type { BudgetCatId, Profile } from './types';
 
@@ -10,7 +11,7 @@ const emirateName: Record<string, string> = {
   ras_al_khaimah: 'Ras Al Khaimah', fujairah: 'Fujairah', umm_al_quwain: 'Umm Al Quwain',
 };
 
-function ruleResults(programme: GrantProgramme, profile: Profile): { label: string; status: Status }[] {
+export function ruleResults(programme: GrantProgramme, profile: Profile): { label: string; status: Status }[] {
   if (!('eligibility_rules' in programme) || !programme.eligibility_rules) return [];
   const rules = programme.eligibility_rules as Record<string, unknown>;
   const results: { label: string; status: Status }[] = [];
@@ -56,7 +57,7 @@ export function grantStatus(programme: GrantProgramme, profile: Profile): Status
   return results.length > 0 && results.every((result) => result.status === 'meets') ? 'meets' : 'unknown';
 }
 
-function benefitSummary(programme: GrantProgramme, arabic = false): string {
+export function benefitSummary(programme: GrantProgramme, arabic = false): string {
   const benefit = 'benefit' in programme ? programme.benefit as Record<string, unknown> : {};
   if (typeof benefit.amount_aed === 'number') return arabic ? `منحة ${benefit.amount_aed.toLocaleString('ar-AE')} درهم` : `AED ${benefit.amount_aed.toLocaleString('en-US')} grant`;
   if (typeof benefit.amount_max_aed === 'number') return arabic ? `قرض بلا فوائد حتى ${benefit.amount_max_aed.toLocaleString('ar-AE')} درهم` : `up to AED ${benefit.amount_max_aed.toLocaleString('en-US')} interest-free loan`;
@@ -98,7 +99,7 @@ export function grantReply(profile: Profile, arabic: boolean): string {
     const grantDeadline = grantMonths === undefined ? '—' : grantMonths.toLocaleString('ar-AE');
     const loanDeadline = loanMonths === undefined ? '—' : loanMonths.toLocaleString('ar-AE');
     const grantAmountLabel = federalAmount === null ? '' : ` (منحة ${federalAmount.toLocaleString('ar-AE')} درهم)`;
-    return `البرامج حسب البيانات المرفقة (إمارة الملف: ${selected}):\n${programmes}\n\nالمواعيد: التقديم للمنحة الاتحادية${grantAmountLabel} خلال ${grantDeadline} أشهر من العقد؛ طلب قرض أبوظبي خلال ${loanDeadline} شهراً. ${screening}\nحد المهر الإجمالي ${mahrTotalCap.toLocaleString('ar-AE')} درهم (مقدم ${mahrAdvanceCap.toLocaleString('ar-AE')} ومؤخر ${mahrDeferredCap.toLocaleString('ar-AE')}) وفق الثوابت القانونية المرفقة.\nهذه بيانات إرشادية؛ تحققوا من الشروط والمبالغ عبر بوابات الجهات قبل التقديم.`;
+    return `البرامج حسب البيانات التوضيحية المرفقة (إمارة الملف: ${selected}):\n${programmes}\n\nالمواعيد: التقديم للمنحة الاتحادية${grantAmountLabel} خلال ${grantDeadline} أشهر من العقد؛ طلب قرض أبوظبي خلال ${loanDeadline} شهراً. ${screening}\nحد المهر الإجمالي ${mahrTotalCap.toLocaleString('ar-AE')} درهم (مقدم ${mahrAdvanceCap.toLocaleString('ar-AE')} ومؤخر ${mahrDeferredCap.toLocaleString('ar-AE')}) وفق الثوابت القانونية المرفقة.\nجميع البرامج والمبالغ والأهلية والمواعيد بيانات تجريبية/توضيحية؛ الأهلية فحص أولي وليست موافقة. تحققوا من البوابات الرسمية.`;
   }
   const selected = emirateName[profile.emirate] ?? profile.emirate;
   const programmes = grantSeed.programmes.map((p) => {
@@ -110,7 +111,7 @@ export function grantReply(profile: Profile, arabic: boolean): string {
     ? `Premarital screening is mandatory for Sharia marriages; the certificate expires after ${grantSeed.legal_constants.premarital_screening.certificate_validity_months} months, so schedule it within three months of the marriage process.`
     : 'Premarital screening is not required for the civil track in the supplied legal constants.';
   const grantAmountLabel = federalAmount === null ? 'federal grant' : `AED ${federalAmount.toLocaleString('en-US')} federal grant`;
-  return `Grant and programme review for your ${selected} profile:\n${programmes}\n\nKey deadlines: apply for the ${grantAmountLabel} within ${grantMonths ?? '—'} months of the contract; the Abu Dhabi loan application window is ${loanMonths ?? '—'} months. ${screening}\nMahr total is capped at AED ${mahrTotalCap.toLocaleString('en-US')} (advance AED ${mahrAdvanceCap.toLocaleString('en-US')} + deferred AED ${mahrDeferredCap.toLocaleString('en-US')}) under the supplied legal constants.\nEligibility is a screening against the supplied rules, not an approval. Verify current requirements and amounts with the listed government portals before applying.`;
+  return `Illustrative grant and programme review for your ${selected} profile:\n${programmes}\n\nKey deadlines: apply for the ${grantAmountLabel} within ${grantMonths ?? '—'} months of the contract; the Abu Dhabi loan application window is ${loanMonths ?? '—'} months. ${screening}\nMahr total is capped at AED ${mahrTotalCap.toLocaleString('en-US')} (advance AED ${mahrAdvanceCap.toLocaleString('en-US')} + deferred AED ${mahrDeferredCap.toLocaleString('en-US')}) under the supplied legal constants.\nAll programme amounts, eligibility results and deadlines are SAMPLE / ILLUSTRATIVE; eligibility is a screening, not an approval. Verify current requirements and amounts on official portals.`;
 }
 
 export function deadlineTasksForProfile(profile: Profile) {
@@ -126,7 +127,7 @@ export function deadlineTasksForProfile(profile: Profile) {
   return benchmarkTasks(profile).filter((task) => applicableIds.has(task.suggestKey ?? ''));
 }
 
-function requestedCategory(text: string): VendorCat | null {
+export function requestedCategory(text: string): VendorCat | null {
   const s = text.toLowerCase();
   if (/photo|video|photograph|film|تصوير|مصورة|فيديو/.test(s)) return 'photo_video';
   if (/cater|food|halal|طعام|ضيافة|حلال/.test(s)) return 'catering';
@@ -201,7 +202,7 @@ function categoryBudgetId(category: ReturnType<typeof requestedCategory>): { id:
   return { id: idByCategory[category], cat: meta.budget };
 }
 
-function benchmarkAllocation(categoryId: string, budget: number, separateReceptions: boolean): number | null {
+export function benchmarkAllocation(categoryId: string, budget: number, separateReceptions: boolean): number | null {
   const tier = BENCHMARK_TIERS.reduce((best, candidate) => {
     const distance = budget < candidate.total_min ? candidate.total_min - budget : budget > candidate.total_max ? budget - candidate.total_max : 0;
     const bestDistance = budget < best.total_min ? best.total_min - budget : budget > best.total_max ? budget - best.total_max : 0;
@@ -225,14 +226,69 @@ function quoteAmount(text: string): number | null {
   return values.length ? Math.max(...values) : null;
 }
 
+export function hasAedAmount(text: string): boolean {
+  return /(?:aed|د\.?\s?إ|درهم)\s*[\d,]+(?:\.\d+)?|[\d,]+(?:\.\d+)?\s*(?:aed|د\.?\s?إ|درهم)/i.test(text);
+}
+
+export function buildPolicyGrounding(message: string, profile: Profile): MizanChatBody['grounding'] {
+  const federal = grantSeed.programmes.find((programme) => programme.id === 'federal_marriage_grant');
+  const adLoan = grantSeed.programmes.find((programme) => programme.id === 'ad_marriage_loan');
+  const deadlines = (programme: GrantProgramme | undefined) => programme && 'deadlines' in programme ? programme.deadlines : {};
+  const matchingVendors = findVendors(message, profile);
+  const category = requestedCategory(message);
+  const vendorShortlist = (matchingVendors.length
+    ? matchingVendors
+    : VENDORS.filter((vendor) => vendor.emirate === profile.emirate && (!category || vendor.cat === category)).slice(0, 8)
+  ).slice(0, 8);
+  const budgetAllocation = benchmarkSeed.allocation_pct.categories.map((categoryData) => {
+    const amountAED = benchmarkAllocation(categoryData.id, profile.budget, profile.receptionFormat === 'separate') ?? 0;
+    return {
+      id: categoryData.id,
+      amountAED: Math.round(amountAED),
+      percentage: profile.budget > 0 ? Number((amountAED / profile.budget * 100).toFixed(1)) : 0,
+    };
+  });
+  const quoteAudit = hasAedAmount(message) ? auditQuote(message, profile, /[\u0600-\u06ff]/.test(message)) : null;
+  return {
+    grantChecks: {
+      programmes: grantSeed.programmes.map((programme) => ({
+        id: programme.id,
+        name: { en: programme.name_en, ar: programme.name_ar },
+        benefitSummary: { en: benefitSummary(programme), ar: benefitSummary(programme, true) },
+        status: grantStatus(programme, profile),
+        ruleResults: ruleResults(programme, profile),
+      })),
+      legalConstants: {
+        mahrAdvanceMaxAED: grantSeed.legal_constants.mahr_advance_max_aed,
+        mahrDeferredMaxAED: grantSeed.legal_constants.mahr_deferred_max_aed,
+        mahrTotalMaxAED: grantSeed.legal_constants.mahr_total_max_aed,
+        premaritalScreening: grantSeed.legal_constants.premarital_screening,
+      },
+      deadlines: { federalGrant: deadlines(federal), abuDhabiLoan: deadlines(adLoan) },
+    },
+    vendorShortlist: vendorShortlist.map((vendor) => ({
+      id: vendor.id,
+      name: vendor.name,
+      nameAr: vendor.nameAr,
+      cat: vendor.cat,
+      emirate: vendor.emirate,
+      area: vendor.area,
+      priceFromAED: vendor.priceFromAED,
+      priceIsEstimate: vendor.priceIsEstimate,
+      tags: vendor.tags,
+    })),
+    budgetAllocation,
+    ...(quoteAudit ? { quoteAudit } : {}),
+  };
+}
+
 export function auditQuote(text: string, profile: Profile, arabic = false): string | null {
   const mentionsMahr = /mahr|مهر/i.test(text);
-  const isQuoteRequest = /quote|quotation|vendor|عرض|سعر|فاتورة|proposal/i.test(text);
-  if (!isQuoteRequest && !(mentionsMahr && quoteAmount(text) !== null)) return null;
+  const isQuoteRequest = /\b(?:quote|quotation|invoice|bill|proposal)\b|عرض\s*سعر|فاتورة/i.test(text);
   const amount = quoteAmount(text);
+  if (amount === null || (!isQuoteRequest && !mentionsMahr)) return null;
   const category = requestedCategory(text) ?? (/mahr|مهر/i.test(text) ? 'couture' : null);
   if (/mahr|مهر/i.test(text)) {
-    if (amount === null) return arabic ? 'تعذر تحديد مبلغ المهر. أرسلوا المبلغ بالدرهم للتحقق من الحد القانوني.' : 'I could not identify the Mahr amount. Include the amount in AED so I can check the legal cap.';
     const cap = grantSeed.legal_constants.mahr_total_max_aed;
     if (arabic) return amount > cap
       ? `فحص المهر: ${amount.toLocaleString('ar-AE')} درهم يتجاوز الحد الإجمالي المحدد ${cap.toLocaleString('ar-AE')} درهم.`
@@ -241,7 +297,7 @@ export function auditQuote(text: string, profile: Profile, arabic = false): stri
       ? `Mahr check: AED ${amount.toLocaleString('en-US')} exceeds the configured legal cap of AED ${cap.toLocaleString('en-US')} (Federal Law No. 21 of 1997 in the supplied seed).`
       : `Mahr check: AED ${amount.toLocaleString('en-US')} is within the configured AED ${cap.toLocaleString('en-US')} total cap.`;
   }
-  if (amount === null || !category) {
+  if (!category) {
     return arabic
       ? 'تعذر تحديد مبلغ العرض وفئته بدقة. أرسلوا نوع الخدمة (مثل القاعة أو الضيافة أو التصوير) والمبلغ بالدرهم للمقارنة مع مخصصات الميزانية.'
       : 'I could not reliably identify both the quote amount and service category. Paste a category (for example venue, catering, photography) and an AED amount; I will compare it with the benchmark allocation.';
@@ -266,7 +322,7 @@ export function auditQuote(text: string, profile: Profile, arabic = false): stri
   if (profile.receptionFormat === 'separate' && (category === 'venue' || category === 'catering' || category === 'photo_video') && !privacyInclusion) {
     parts.push(arabic ? 'لا يتضمن النص ذكراً لفريق نسائي أو قاعة منفصلة/اشتراطات الخصوصية؛ يرجى تأكيد ذلك كتابياً قبل قبول العرض.' : 'No ladies-only team or separate-hall/privacy inclusion is stated; confirm this explicitly before accepting the quote.');
   }
-  parts.push(arabic ? 'المخصصات المرجعية إرشادات تخطيطية وليست عرض سعر سوقياً أو حكماً قانونياً.' : 'Benchmark allocations are planning guidance, not a market quote or legal determination.');
+  parts.push(arabic ? 'المخصصات المرجعية بيانات SAMPLE / توضيحية وإرشادات تخطيطية، وليست عرض سعر سوقياً أو حكماً قانونياً؛ تحققوا من الأسعار الفعلية.' : 'Benchmark allocations are SAMPLE / ILLUSTRATIVE planning guidance, not a market quote or legal determination; verify actual prices.');
   return parts.join(' ');
 }
 
@@ -274,19 +330,65 @@ export function policyReply(message: string, profile: Profile, rtl: boolean) {
   const arabic = rtl || /[\u0600-\u06ff]/.test(message);
   const quote = auditQuote(message, profile, arabic);
   if (quote) return { text: arabic ? `مراجعة العرض: ${quote}` : quote, vendors: [], canAddDeadlines: false };
-  if (/grant|eligib|deadline|legal|screening|mahr|منحة|أهلية|موعد|قانون|الفحص|مهر/i.test(message)) {
-    return { text: grantReply(profile, arabic), vendors: [], canAddDeadlines: true };
-  }
-  if (/vendor|venue|cater|photo|photograph|decor|kosha|find|recommend|match|مزود|قاعة|ضيافة|تصوير|ديكور|ابحث|اقترح/i.test(message)) {
+  const category = requestedCategory(message);
+  const vendorIntent = category !== null || /\b(?:vendor|find|recommend|suggest|match)\b|مزود|ابحث|اقترح|طابق/i.test(message);
+  if (vendorIntent) {
     const vendors = findVendors(message, profile);
     const targetEmirate = emirateName[requestedEmirate(message, profile.emirate)] ?? profile.emirate;
     return {
       text: arabic
-        ? vendors.length ? `هذه خيارات من قاعدة المزودين في ${targetEmirate}. الأسعار المعروضة تقديرية عند توضيح ذلك؛ افتحوا البطاقة للتفاصيل.` : 'لم أجد مطابقات وفق الإمارة والفئة والميزانية والسمات المطلوبة. جرّبوا توسيع نطاق البحث.'
-        : vendors.length ? `Here are data-backed matches in ${targetEmirate}. Listed prices are estimates where marked; open a card for details.` : 'No vendors match the requested emirate, category, budget and cultural tags. Try broadening the filters.',
+        ? vendors.length ? `هذه خيارات تجريبية من البيانات التوضيحية في ${targetEmirate}. الأسعار تقديرية عند توضيح ذلك؛ تحققوا من المزودين والأسعار قبل القرار.` : 'لم أجد مطابقات وفق الإمارة والفئة والميزانية والسمات المطلوبة. جرّبوا توسيع نطاق البحث.'
+          : vendors.length ? `Here are SAMPLE matches from the illustrative dataset for ${targetEmirate}. Prices are estimates where marked; verify vendors and prices before deciding.` : 'No vendors match the requested emirate, category, budget and cultural tags. Try broadening the filters.',
       vendors,
       canAddDeadlines: false,
     };
+  }
+  if (/grant|eligib|deadline|legal|screening|mahr|mede?em|dubai weddings|sharjah|federal|منحة|أهلية|موعد|قانون|الفحص|مهر|مديم|أعراس دبي|الشارقة/i.test(message)) {
+    if (/mahr|مهر/i.test(message)) {
+      const cap = grantSeed.legal_constants.mahr_total_max_aed;
+      const advance = grantSeed.legal_constants.mahr_advance_max_aed;
+      const deferred = grantSeed.legal_constants.mahr_deferred_max_aed;
+      return {
+        text: arabic
+          ? `حد المهر الإجمالي في البيانات هو ${cap.toLocaleString('ar-AE')} درهم (مقدم ${advance.toLocaleString('ar-AE')} ومؤخر ${deferred.toLocaleString('ar-AE')}). المهر منفصل عن تكاليف المزودين. هذه بيانات توضيحية يجب التحقق منها رسمياً.`
+          : `The supplied legal constants set the total Mahr cap at AED ${cap.toLocaleString('en-US')} (advance AED ${advance.toLocaleString('en-US')} and deferred AED ${deferred.toLocaleString('en-US')}). Mahr is separate from vendor costs. These are illustrative data and must be verified officially.`,
+        vendors: [],
+        canAddDeadlines: false,
+      };
+    }
+    if (/screening|medical|premarital|الفحص|طبي/i.test(message)) {
+      const months = grantSeed.legal_constants.premarital_screening.certificate_validity_months;
+      return {
+        text: arabic
+          ? `وفق البيانات التوضيحية، الفحص الطبي قبل الزواج مطلوب لمسار الزواج الشرعي وصلاحيته ${months} أشهر. تحققوا من المتطلبات والمواعيد لدى الجهة الرسمية.`
+          : `In the illustrative data, premarital screening is required for the Sharia track and the certificate is valid for ${months} months. Verify current requirements and timing with the official authority.`,
+        vendors: [],
+        canAddDeadlines: true,
+      };
+    }
+    const aliases: Record<string, string[]> = {
+      federal_marriage_grant: ['federal grant', 'federal marriage grant', 'المنحة الاتحادية'],
+      ad_marriage_loan: ['abu dhabi loan', 'ad loan', 'marriage loan', 'قرض أبوظبي', 'قرض الزواج'],
+      medeem: ['medeem', 'مديم'],
+      dubai_weddings: ['dubai weddings', 'أعراس دبي'],
+      sharjah_marriage_grant: ['sharjah grant', 'sharjah grants', 'منحة الشارقة'],
+      sharjah_al_khair_mass_wedding: ['al khair', 'عرس الشارقة الخير'],
+      ajman_tabaraktu: ['tabaraktu', 'تباركتوا'],
+    };
+    const programme = grantSeed.programmes.find((item) => {
+      const names = [item.id.replaceAll('_', ' '), item.name_en, item.name_ar, ...(aliases[item.id] ?? [])];
+      return names.some((name) => message.toLowerCase().includes(name.toLowerCase()));
+    });
+    if (programme) {
+      const status = grantStatus(programme, profile);
+      const checks = ruleResults(programme, profile).map((rule) => `${rule.label}: ${statusText(rule.status, arabic)}`).join('; ');
+      const benefit = benefitSummary(programme, arabic);
+      const result = arabic
+        ? `${programme.name_ar}: ${benefit}. ${statusText(status, true)}${checks ? `؛ الشروط المعروفة: ${checks}` : ''}. الأهلية فحص أولي وليست موافقة. البيانات توضيحية؛ تحققوا من البوابة الرسمية.`
+        : `${programme.name_en}: ${benefit}. ${statusText(status)}${checks ? `; listed checks: ${checks}` : ''}. This is a screening, not an approval. The data is illustrative; verify it on the official portal.`;
+      return { text: result, vendors: [], canAddDeadlines: true };
+    }
+    return { text: grantReply(profile, arabic), vendors: [], canAddDeadlines: true };
   }
   return {
     text: arabic

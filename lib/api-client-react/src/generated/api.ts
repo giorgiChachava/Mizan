@@ -10,9 +10,14 @@ import {
   useQuery
 } from '@tanstack/react-query';
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
+  QueryClient,
   QueryFunction,
   QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -26,6 +31,8 @@ import type {
   Invitation,
   InvitationEnvelope,
   InvitationInput,
+  MizanChatBody,
+  MizanChatResponse,
   RsvpInput,
   RsvpReceipt,
   WeddingGuest,
@@ -92,7 +99,7 @@ export const getGetMyInvitationQueryKey = () => {
     }
 
 
-export const getGetMyInvitationQueryOptions = <TData = Awaited<ReturnType<typeof getMyInvitation>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyInvitation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetMyInvitationQueryOptions = <TData = Awaited<ReturnType<typeof getMyInvitation>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyInvitation>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -107,25 +114,49 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyInvitation>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyInvitation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetMyInvitationQueryResult = NonNullable<Awaited<ReturnType<typeof getMyInvitation>>>
 export type GetMyInvitationQueryError = ErrorType<unknown>
 
 
+export function useGetMyInvitation<TData = Awaited<ReturnType<typeof getMyInvitation>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyInvitation>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyInvitation>>,
+          TError,
+          Awaited<ReturnType<typeof getMyInvitation>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyInvitation<TData = Awaited<ReturnType<typeof getMyInvitation>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyInvitation>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyInvitation>>,
+          TError,
+          Awaited<ReturnType<typeof getMyInvitation>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyInvitation<TData = Awaited<ReturnType<typeof getMyInvitation>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyInvitation>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Read the current browser's private demo wedding invitation
  */
 
 export function useGetMyInvitation<TData = Awaited<ReturnType<typeof getMyInvitation>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyInvitation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyInvitation>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetMyInvitationQueryOptions(options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -209,13 +240,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export const useSaveInvitation = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveInvitation>>, TError,SaveInvitationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
+ , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof saveInvitation>>,
         TError,
         SaveInvitationMutationVariables,
         TContext
       > => {
-      return useMutation(getSaveInvitationMutationOptions(options));
+      return useMutation(getSaveInvitationMutationOptions(options), queryClient);
     }
 
 export const getListWeddingGuestsUrl = () => {
@@ -248,7 +279,7 @@ export const getListWeddingGuestsQueryKey = () => {
     }
 
 
-export const getListWeddingGuestsQueryOptions = <TData = Awaited<ReturnType<typeof listWeddingGuests>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listWeddingGuests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListWeddingGuestsQueryOptions = <TData = Awaited<ReturnType<typeof listWeddingGuests>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWeddingGuests>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -263,22 +294,46 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWeddingGuests>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWeddingGuests>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListWeddingGuestsQueryResult = NonNullable<Awaited<ReturnType<typeof listWeddingGuests>>>
 export type ListWeddingGuestsQueryError = ErrorType<unknown>
 
 
+export function useListWeddingGuests<TData = Awaited<ReturnType<typeof listWeddingGuests>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWeddingGuests>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWeddingGuests>>,
+          TError,
+          Awaited<ReturnType<typeof listWeddingGuests>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListWeddingGuests<TData = Awaited<ReturnType<typeof listWeddingGuests>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWeddingGuests>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWeddingGuests>>,
+          TError,
+          Awaited<ReturnType<typeof listWeddingGuests>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListWeddingGuests<TData = Awaited<ReturnType<typeof listWeddingGuests>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWeddingGuests>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
 export function useListWeddingGuests<TData = Awaited<ReturnType<typeof listWeddingGuests>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listWeddingGuests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWeddingGuests>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListWeddingGuestsQueryOptions(options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -362,13 +417,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export const useAddWeddingGuest = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addWeddingGuest>>, TError,AddWeddingGuestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
+ , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addWeddingGuest>>,
         TError,
         AddWeddingGuestMutationVariables,
         TContext
       > => {
-      return useMutation(getAddWeddingGuestMutationOptions(options));
+      return useMutation(getAddWeddingGuestMutationOptions(options), queryClient);
     }
 
 export const getEditWeddingGuestUrl = (id: string,) => {
@@ -445,13 +500,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export const useEditWeddingGuest = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editWeddingGuest>>, TError,EditWeddingGuestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
+ , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof editWeddingGuest>>,
         TError,
         EditWeddingGuestMutationVariables,
         TContext
       > => {
-      return useMutation(getEditWeddingGuestMutationOptions(options));
+      return useMutation(getEditWeddingGuestMutationOptions(options), queryClient);
     }
 
 export const getRemoveWeddingGuestUrl = (id: string,) => {
@@ -513,13 +568,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export const useRemoveWeddingGuest = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeWeddingGuest>>, TError,RemoveWeddingGuestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
+ , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeWeddingGuest>>,
         TError,
         RemoveWeddingGuestMutationVariables,
         TContext
       > => {
-      return useMutation(getRemoveWeddingGuestMutationOptions(options));
+      return useMutation(getRemoveWeddingGuestMutationOptions(options), queryClient);
     }
 
 export const getGetPublicInvitationUrl = (token: string,) => {
@@ -552,7 +607,7 @@ export const getGetPublicInvitationQueryKey = (token: string,) => {
     }
 
 
-export const getGetPublicInvitationQueryOptions = <TData = Awaited<ReturnType<typeof getPublicInvitation>>, TError = ErrorType<unknown>>(token: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicInvitation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetPublicInvitationQueryOptions = <TData = Awaited<ReturnType<typeof getPublicInvitation>>, TError = ErrorType<unknown>>(token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicInvitation>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -567,22 +622,46 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicInvitation>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicInvitation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetPublicInvitationQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicInvitation>>>
 export type GetPublicInvitationQueryError = ErrorType<unknown>
 
 
+export function useGetPublicInvitation<TData = Awaited<ReturnType<typeof getPublicInvitation>>, TError = ErrorType<unknown>>(
+ token: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicInvitation>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicInvitation>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicInvitation>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPublicInvitation<TData = Awaited<ReturnType<typeof getPublicInvitation>>, TError = ErrorType<unknown>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicInvitation>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicInvitation>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicInvitation>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPublicInvitation<TData = Awaited<ReturnType<typeof getPublicInvitation>>, TError = ErrorType<unknown>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicInvitation>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
 export function useGetPublicInvitation<TData = Awaited<ReturnType<typeof getPublicInvitation>>, TError = ErrorType<unknown>>(
- token: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicInvitation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicInvitation>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetPublicInvitationQueryOptions(token,options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -667,13 +746,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export const useSubmitRsvp = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitRsvp>>, TError,SubmitRsvpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
+ , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof submitRsvp>>,
         TError,
         SubmitRsvpMutationVariables,
         TContext
       > => {
-      return useMutation(getSubmitRsvpMutationOptions(options));
+      return useMutation(getSubmitRsvpMutationOptions(options), queryClient);
     }
 
 export const getAskMizanUrl = () => {
@@ -755,13 +834,101 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  */
 export const useAskMizan = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askMizan>>, TError,AskMizanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
+ , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof askMizan>>,
         TError,
         AskMizanMutationVariables,
         TContext
       > => {
-      return useMutation(getAskMizanMutationOptions(options));
+      return useMutation(getAskMizanMutationOptions(options), queryClient);
+    }
+
+export const getAskMizanChatUrl = () => {
+
+
+
+
+  return `/api/mizan/chat`
+}
+
+/**
+ * @summary Generate a grounded bilingual wedding-planning response
+ */
+export const askMizanChat = async (mizanChatBody: MizanChatBody, options?: Parameters<typeof customFetch>[1]): Promise<MizanChatResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MizanChatResponse>(getAskMizanChatUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mizanChatBody)
+  }
+);}
+
+
+
+
+
+export const getAskMizanChatMutationKey = () => ['askMizanChat'] as const;
+
+export const getAskMizanChatMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askMizanChat>>, TError,AskMizanChatMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof askMizanChat>>, TError,AskMizanChatMutationVariables, TContext> => {
+
+const mutationKey = getAskMizanChatMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof askMizanChat>>, AskMizanChatMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  askMizanChat(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AskMizanChatMutationResult = NonNullable<Awaited<ReturnType<typeof askMizanChat>>>
+    export type AskMizanChatMutationBody = BodyType<MizanChatBody>
+    export type AskMizanChatMutationError = ErrorType<void>
+    export type AskMizanChatMutationVariables = {data: BodyType<MizanChatBody>}
+
+    /**
+ * @summary Generate a grounded bilingual wedding-planning response
+ */
+export const useAskMizanChat = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askMizanChat>>, TError,AskMizanChatMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof askMizanChat>>,
+        TError,
+        AskMizanChatMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAskMizanChatMutationOptions(options), queryClient);
     }
 
 export const getHealthCheckUrl = () => {
@@ -798,7 +965,7 @@ export const getHealthCheckQueryKey = () => {
     }
 
 
-export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -813,25 +980,49 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
 export type HealthCheckQueryError = ErrorType<unknown>
 
 
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof healthCheck>>,
+          TError,
+          Awaited<ReturnType<typeof healthCheck>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof healthCheck>>,
+          TError,
+          Awaited<ReturnType<typeof healthCheck>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Health check
  */
 
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getHealthCheckQueryOptions(options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

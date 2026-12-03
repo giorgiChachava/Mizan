@@ -330,6 +330,144 @@ export const AskMizanResponse = zod.object({
 
 
 /**
+ * @summary Generate a grounded bilingual wedding-planning response
+ */
+export const askMizanChatBodyMessagesItemContentMax = 2000;
+
+export const askMizanChatBodyMessagesMax = 12;
+
+export const askMizanChatBodyProfileNameMax = 60;
+
+export const askMizanChatBodyProfilePartnerNameMax = 60;
+
+export const askMizanChatBodyProfileCustomStyleMax = 200;
+
+export const askMizanChatBodyProfileGuestsMax = 5000;
+
+export const askMizanChatBodyProfileBudgetMin = 0;
+
+export const askMizanChatBodyProfileWeddingDateMax = 10;
+
+export const askMizanChatBodyProfileMahrMin = 0;
+export const askMizanChatBodyProfileMahrMax = 50000;
+
+export const askMizanChatBodyProfileGroomAgeMin = 18;
+
+export const askMizanChatBodyProfileBrideAgeMin = 18;
+
+export const askMizanChatBodyProfileGroomMonthlyIncomeMin = 0;
+
+export const askMizanChatBodyGroundingVendorShortlistItemIdMax = 120;
+
+export const askMizanChatBodyGroundingVendorShortlistItemNameMax = 200;
+
+export const askMizanChatBodyGroundingVendorShortlistItemNameArMax = 200;
+
+export const askMizanChatBodyGroundingVendorShortlistItemCatMax = 80;
+
+export const askMizanChatBodyGroundingVendorShortlistItemEmirateMax = 80;
+
+export const askMizanChatBodyGroundingVendorShortlistItemAreaMax = 160;
+
+export const askMizanChatBodyGroundingVendorShortlistItemPriceFromAEDMin = 0;
+
+export const askMizanChatBodyGroundingVendorShortlistItemTagsItemMax = 80;
+
+export const askMizanChatBodyGroundingVendorShortlistItemTagsMax = 30;
+
+export const askMizanChatBodyGroundingVendorShortlistMax = 8;
+
+export const askMizanChatBodyGroundingBudgetAllocationItemIdMax = 80;
+
+export const askMizanChatBodyGroundingBudgetAllocationItemAmountAEDMin = 0;
+
+export const askMizanChatBodyGroundingBudgetAllocationItemPercentageMin = 0;
+export const askMizanChatBodyGroundingBudgetAllocationItemPercentageMax = 100;
+
+export const askMizanChatBodyGroundingBudgetAllocationMax = 30;
+
+export const askMizanChatBodyGroundingQuoteAuditMax = 2000;
+
+
+
+export const AskMizanChatBody = zod.object({
+  "messages": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string().min(1).max(askMizanChatBodyMessagesItemContentMax)
+})).min(1).max(askMizanChatBodyMessagesMax),
+  "language": zod.enum(['en', 'ar']),
+  "profile": zod.object({
+  "name": zod.string().max(askMizanChatBodyProfileNameMax),
+  "partnerName": zod.string().max(askMizanChatBodyProfilePartnerNameMax),
+  "lang": zod.enum(['en', 'ar']),
+  "style": zod.enum(['traditional', 'modern', 'classic', 'grand', 'intimate', 'custom']),
+  "customStyle": zod.string().max(askMizanChatBodyProfileCustomStyleMax),
+  "guestRange": zod.enum(['u100', '100-200', '200-350', '350-500', '500+']),
+  "guests": zod.number().int().min(1).max(askMizanChatBodyProfileGuestsMax),
+  "budget": zod.number().min(askMizanChatBodyProfileBudgetMin),
+  "dateMode": zod.enum(['date', 'timeframe', 'undecided']),
+  "weddingDate": zod.string().max(askMizanChatBodyProfileWeddingDateMax),
+  "timeframe": zod.enum(['3m', '6m', '12m', '18m', 'later']),
+  "services": zod.array(zod.enum(['venue', 'catering', 'decoration', 'photo', 'video', 'beauty', 'clothing', 'jewellery', 'planning', 'invitations'])),
+  "priorities": zod.array(zod.enum(['guests', 'venue', 'food', 'photo', 'decoration', 'tradition', 'budget'])),
+  "emirate": zod.enum(['abu_dhabi', 'dubai', 'sharjah', 'ajman', 'ras_al_khaimah', 'fujairah', 'umm_al_quwain']),
+  "marriageTrack": zod.enum(['sharia', 'civil']),
+  "receptionFormat": zod.enum(['separate', 'joint']),
+  "mahr": zod.number().min(askMizanChatBodyProfileMahrMin).max(askMizanChatBodyProfileMahrMax),
+  "bothUaeNationals": zod.boolean().nullable(),
+  "groomAge": zod.number().min(askMizanChatBodyProfileGroomAgeMin).nullable(),
+  "brideAge": zod.number().min(askMizanChatBodyProfileBrideAgeMin).nullable(),
+  "groomMonthlyIncome": zod.number().min(askMizanChatBodyProfileGroomMonthlyIncomeMin).nullable(),
+  "firstMarriage": zod.boolean().nullable(),
+  "abuDhabiFamilyBook": zod.boolean().nullable(),
+  "husbandEmployed": zod.boolean().nullable(),
+  "creditworthinessApproved": zod.boolean().nullable(),
+  "medeEmProgrammeCompleted": zod.boolean().nullable(),
+  "noPriorGrantOrGroupWedding": zod.boolean().nullable(),
+  "federalGrantApplied": zod.boolean().nullable(),
+  "noPriorAdLoan": zod.boolean().nullable(),
+  "husbandAbuDhabiResident": zod.boolean().nullable(),
+  "isSample": zod.boolean()
+}),
+  "grounding": zod.object({
+  "grantChecks": zod.record(zod.string(), zod.unknown()),
+  "vendorShortlist": zod.array(zod.object({
+  "id": zod.string().max(askMizanChatBodyGroundingVendorShortlistItemIdMax),
+  "name": zod.string().max(askMizanChatBodyGroundingVendorShortlistItemNameMax),
+  "nameAr": zod.string().max(askMizanChatBodyGroundingVendorShortlistItemNameArMax),
+  "cat": zod.string().max(askMizanChatBodyGroundingVendorShortlistItemCatMax),
+  "emirate": zod.string().max(askMizanChatBodyGroundingVendorShortlistItemEmirateMax),
+  "area": zod.string().max(askMizanChatBodyGroundingVendorShortlistItemAreaMax),
+  "priceFromAED": zod.number().min(askMizanChatBodyGroundingVendorShortlistItemPriceFromAEDMin).nullable(),
+  "priceIsEstimate": zod.boolean(),
+  "tags": zod.array(zod.string().max(askMizanChatBodyGroundingVendorShortlistItemTagsItemMax)).max(askMizanChatBodyGroundingVendorShortlistItemTagsMax)
+})).max(askMizanChatBodyGroundingVendorShortlistMax),
+  "budgetAllocation": zod.array(zod.object({
+  "id": zod.string().max(askMizanChatBodyGroundingBudgetAllocationItemIdMax),
+  "amountAED": zod.number().min(askMizanChatBodyGroundingBudgetAllocationItemAmountAEDMin),
+  "percentage": zod.number().min(askMizanChatBodyGroundingBudgetAllocationItemPercentageMin).max(askMizanChatBodyGroundingBudgetAllocationItemPercentageMax)
+})).max(askMizanChatBodyGroundingBudgetAllocationMax),
+  "quoteAudit": zod.string().max(askMizanChatBodyGroundingQuoteAuditMax).optional()
+})
+})
+
+export const askMizanChatResponseTextMax = 6000;
+
+export const askMizanChatResponseVendorIdsItemMax = 120;
+
+export const askMizanChatResponseVendorIdsMax = 5;
+
+
+
+export const AskMizanChatResponse = zod.object({
+  "text": zod.string().max(askMizanChatResponseTextMax),
+  "vendorIds": zod.array(zod.string().max(askMizanChatResponseVendorIdsItemMax)).max(askMizanChatResponseVendorIdsMax),
+  "canAddDeadlines": zod.boolean(),
+  "mode": zod.enum(['ai', 'fallback'])
+})
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

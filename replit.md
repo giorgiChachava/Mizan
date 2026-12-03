@@ -6,11 +6,14 @@ An English/Arabic Emirati wedding planner with a connected profile quiz, wedding
 
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
 - `pnpm --filter @workspace/mizan run dev` — frontend (use the managed workflow for PORT and BASE_PATH)
+- For local dev, the frontend proxies `/api` to `API_SERVER_PORT` (defaults to 5000). If macOS AirPlay occupies that port, run the API on 5100 and set `API_SERVER_PORT=5100` for Vite.
+- `pnpm --filter @workspace/scripts run test:mizan-chat` — exercise the live Mizan chat endpoint (requires an AI API key and a running API server)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- Optional AI env: `OPENAI_API_KEY` enables Mizan AI; `OPENAI_BASE_URL` selects an OpenAI-compatible provider; `MIZAN_AI_MODEL` defaults to `gpt-4o-mini`. Replit AI Integrations are also supported through `AI_INTEGRATIONS_OPENAI_API_KEY` and `AI_INTEGRATIONS_OPENAI_BASE_URL`. Without a key, chat uses the deterministic local fallback.
 
 ## Stack
 
@@ -35,7 +38,7 @@ An English/Arabic Emirati wedding planner with a connected profile quiz, wedding
 - Preserve existing browser-local planning state during migration; invitations and guest RSVPs use PostgreSQL so a public guest response reaches the couple's browser.
 - No account signup is required for this demo. An unguessable HttpOnly browser cookie scopes invitation ownership; only its hash is stored. Clearing cookies loses this browser's editing access. Public invitation UUIDs permit viewing and submitting an RSVP, never listing other guests.
 - A per-response UUID permits a guest to update their own RSVP without duplicates. It is not included in private guest-list responses.
-- No paid APIs are needed. The legacy deterministic assistant API remains available for future reuse but is not a core UI module.
+- No paid APIs are required for the demo: Mizan AI uses an optional server-side OpenAI-compatible API and falls back to local deterministic policy logic when no key is configured or the provider is unavailable. The legacy `/mizan/assistant` endpoint remains available.
 
 ## Product
 

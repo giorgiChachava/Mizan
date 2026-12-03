@@ -133,6 +133,27 @@ paths:
                 $ref: "#/components/schemas/AssistantReply"
         "400":
           description: Invalid input
+  /mizan/chat:
+    post:
+      operationId: askMizanChat
+      summary: Generate a grounded bilingual wedding-planning response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MizanChatBody"
+      responses:
+        "200":
+          description: AI response or a signal to use the local fallback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MizanChatResponse"
+        "400":
+          description: Invalid chat input
+        "429":
+          description: Chat rate limit exceeded
   /healthz:
     get:
       operationId: healthCheck
@@ -235,6 +256,113 @@ components:
         monthlyTarget: { type: number }
         shortfall: { type: number }
         mode: { type: string, enum: [deterministic-demo] }
+    MizanChatMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, minLength: 1, maxLength: 2000 }
+    MizanChatProfile:
+      type: object
+      required: [name, partnerName, lang, style, customStyle, guestRange, guests, budget, dateMode, weddingDate, timeframe, services, priorities, emirate, marriageTrack, receptionFormat, mahr, bothUaeNationals, groomAge, brideAge, groomMonthlyIncome, firstMarriage, abuDhabiFamilyBook, husbandEmployed, creditworthinessApproved, medeEmProgrammeCompleted, noPriorGrantOrGroupWedding, federalGrantApplied, noPriorAdLoan, husbandAbuDhabiResident, isSample]
+      properties:
+        name: { type: string, maxLength: 60 }
+        partnerName: { type: string, maxLength: 60 }
+        lang: { type: string, enum: [en, ar] }
+        style: { type: string, enum: [traditional, modern, classic, grand, intimate, custom] }
+        customStyle: { type: string, maxLength: 200 }
+        guestRange: { type: string, enum: [u100, "100-200", "200-350", "350-500", "500+"] }
+        guests: { type: integer, minimum: 1, maximum: 5000 }
+        budget: { type: number, minimum: 0 }
+        dateMode: { type: string, enum: [date, timeframe, undecided] }
+        weddingDate: { type: string, maxLength: 10 }
+        timeframe: { type: string, enum: ["3m", "6m", "12m", "18m", later] }
+        services:
+          type: array
+          items: { type: string, enum: [venue, catering, decoration, photo, video, beauty, clothing, jewellery, planning, invitations] }
+        priorities:
+          type: array
+          items: { type: string, enum: [guests, venue, food, photo, decoration, tradition, budget] }
+        emirate: { type: string, enum: [abu_dhabi, dubai, sharjah, ajman, ras_al_khaimah, fujairah, umm_al_quwain] }
+        marriageTrack: { type: string, enum: [sharia, civil] }
+        receptionFormat: { type: string, enum: [separate, joint] }
+        mahr: { type: number, minimum: 0, maximum: 50000 }
+        bothUaeNationals: { type: [boolean, "null"] }
+        groomAge: { type: [number, "null"], minimum: 18 }
+        brideAge: { type: [number, "null"], minimum: 18 }
+        groomMonthlyIncome: { type: [number, "null"], minimum: 0 }
+        firstMarriage: { type: [boolean, "null"] }
+        abuDhabiFamilyBook: { type: [boolean, "null"] }
+        husbandEmployed: { type: [boolean, "null"] }
+        creditworthinessApproved: { type: [boolean, "null"] }
+        medeEmProgrammeCompleted: { type: [boolean, "null"] }
+        noPriorGrantOrGroupWedding: { type: [boolean, "null"] }
+        federalGrantApplied: { type: [boolean, "null"] }
+        noPriorAdLoan: { type: [boolean, "null"] }
+        husbandAbuDhabiResident: { type: [boolean, "null"] }
+        isSample: { type: boolean }
+    MizanChatVendor:
+      type: object
+      required: [id, name, nameAr, cat, emirate, area, priceFromAED, priceIsEstimate, tags]
+      properties:
+        id: { type: string, maxLength: 120 }
+        name: { type: string, maxLength: 200 }
+        nameAr: { type: string, maxLength: 200 }
+        cat: { type: string, maxLength: 80 }
+        emirate: { type: string, maxLength: 80 }
+        area: { type: string, maxLength: 160 }
+        priceFromAED: { type: [number, "null"], minimum: 0 }
+        priceIsEstimate: { type: boolean }
+        tags:
+          type: array
+          maxItems: 30
+          items: { type: string, maxLength: 80 }
+    MizanChatBudgetAllocation:
+      type: object
+      required: [id, amountAED, percentage]
+      properties:
+        id: { type: string, maxLength: 80 }
+        amountAED: { type: number, minimum: 0 }
+        percentage: { type: number, minimum: 0, maximum: 100 }
+    MizanChatGrounding:
+      type: object
+      required: [grantChecks, vendorShortlist, budgetAllocation]
+      properties:
+        grantChecks:
+          type: object
+          additionalProperties: true
+        vendorShortlist:
+          type: array
+          maxItems: 8
+          items: { $ref: "#/components/schemas/MizanChatVendor" }
+        budgetAllocation:
+          type: array
+          maxItems: 30
+          items: { $ref: "#/components/schemas/MizanChatBudgetAllocation" }
+        quoteAudit: { type: string, maxLength: 2000 }
+    MizanChatBody:
+      type: object
+      required: [messages, language, profile, grounding]
+      properties:
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items: { $ref: "#/components/schemas/MizanChatMessage" }
+        language: { type: string, enum: [en, ar] }
+        profile: { $ref: "#/components/schemas/MizanChatProfile" }
+        grounding: { $ref: "#/components/schemas/MizanChatGrounding" }
+    MizanChatResponse:
+      type: object
+      required: [text, vendorIds, canAddDeadlines, mode]
+      properties:
+        text: { type: string, maxLength: 6000 }
+        vendorIds:
+          type: array
+          maxItems: 5
+          items: { type: string, maxLength: 120 }
+        canAddDeadlines: { type: boolean }
+        mode: { type: string, enum: [ai, fallback] }
     HealthStatus:
       type: object
       properties:
