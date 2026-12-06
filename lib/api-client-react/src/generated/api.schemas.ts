@@ -95,6 +95,11 @@ export interface WeddingGuestInput {
   attendees: number;
   /** @maxLength 1000 */
   notes: string;
+  /**
+     * Optional mobile number used for one-tap WhatsApp invites
+     * @maxLength 32
+     */
+  phone?: string;
 }
 
 export type WeddingGuestSource = typeof WeddingGuestSource[keyof typeof WeddingGuestSource];
@@ -132,6 +137,13 @@ export interface RsvpInput {
      */
   attendees: number;
   responseKey?: string;
+  /** Personal-invite guest row to update instead of creating a new one */
+  guestId?: string;
+  /**
+     * Optional mobile number shared via the guest collector link
+     * @maxLength 32
+     */
+  phone?: string;
 }
 
 export type RsvpReceiptStatus = typeof RsvpReceiptStatus[keyof typeof RsvpReceiptStatus];
@@ -144,6 +156,8 @@ export const RsvpReceiptStatus = {
 
 export interface RsvpReceipt {
   responseKey: string;
+  /** Guest row id, encoded in the QR entry pass as MIZAN-<guestId> */
+  guestId: string;
   status: RsvpReceiptStatus;
   attendees: number;
 }

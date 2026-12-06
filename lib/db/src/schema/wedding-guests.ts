@@ -10,6 +10,7 @@ export const weddingGuestsTable = pgTable("mizan_wedding_guests", {
   status: text("status").notNull(),
   attendees: integer("attendees").notNull(),
   notes: text("notes").notNull().default(""),
+  phone: text("phone").notNull().default(""),
   source: text("source").notNull().default("manual"),
   responseKey: uuid("response_key"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

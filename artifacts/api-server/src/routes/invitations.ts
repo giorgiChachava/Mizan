@@ -150,14 +150,28 @@ router.post("/mizan/invitations/:token/rsvp", async (req, res): Promise<void> =>
     if (!invitation) return { status: 404, error: "Invitation not found." } as const;
     const limit = invitation.allowPlusOnes ? invitation.maxParty : 1;
     if (data.status === "attending" && data.attendees > limit) return { status: 400, error: `This invitation allows up to ${limit} attendee(s).` } as const;
+    const phone = data.phone?.trim() ?? "";
+    // Personal WhatsApp invite: the unguessable guest id + public token update that guest's own row (no duplicate).
+    if (data.guestId) {
+      const [personal] = await tx.select().from(weddingGuestsTable)
+        .where(and(eq(weddingGuestsTable.id, data.guestId), eq(weddingGuestsTable.eventId, invitation.eventId)));
+      if (personal) {
+        const responseKey = personal.responseKey ?? randomUUID();
+        await tx.update(weddingGuestsTable)
+          .set({ name: data.name, status: data.status, attendees: data.attendees, responseKey, ...(phone ? { phone } : {}), updatedAt: new Date() })
+          .where(eq(weddingGuestsTable.id, personal.id));
+        return { status: 200, responseKey, guestId: personal.id, attendance: data.status, attendees: data.attendees } as const;
+      }
+    }
     const responseKey = data.responseKey ?? randomUUID();
-    const values = { eventId: invitation.eventId, name: data.name, status: data.status, attendees: data.attendees, responseKey, source: "rsvp", notes: "", updatedAt: new Date() };
-    await tx.insert(weddingGuestsTable).values(values)
-      .onConflictDoUpdate({ target: [weddingGuestsTable.eventId, weddingGuestsTable.responseKey], set: { name: values.name, status: values.status, attendees: values.attendees, updatedAt: values.updatedAt } });
-    return { status: 200, responseKey, attendance: data.status, attendees: data.attendees } as const;
+    const values = { eventId: invitation.eventId, name: data.name, status: data.status, attendees: data.attendees, responseKey, source: "rsvp", notes: "", phone, updatedAt: new Date() };
+    const [row] = await tx.insert(weddingGuestsTable).values(values)
+      .onConflictDoUpdate({ target: [weddingGuestsTable.eventId, weddingGuestsTable.responseKey], set: { name: values.name, status: values.status, attendees: values.attendees, ...(phone ? { phone } : {}), updatedAt: values.updatedAt } })
+      .returning({ id: weddingGuestsTable.id });
+    return { status: 200, responseKey, guestId: row.id, attendance: data.status, attendees: data.attendees } as const;
   });
   if ("error" in outcome) { res.status(outcome.status).json({ error: outcome.error }); return; }
-  res.json(SubmitRsvpResponse.parse({ responseKey: outcome.responseKey, status: outcome.attendance, attendees: outcome.attendees }));
+  res.json(SubmitRsvpResponse.parse({ responseKey: outcome.responseKey, guestId: outcome.guestId, status: outcome.attendance, attendees: outcome.attendees }));
 });
 
 export default router;

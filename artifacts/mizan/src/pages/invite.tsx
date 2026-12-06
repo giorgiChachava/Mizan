@@ -7,16 +7,24 @@ import { InvitationCard, formatInviteDate, formatInviteTime } from '@/components
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
-type Stored = RsvpReceipt & { name: string };
-const storeKey = (token: string) => `mizan-rsvp-${token}`;
-const readStored = (token: string): Stored | null => { try { const r = localStorage.getItem(storeKey(token)); return r ? (JSON.parse(r) as Stored) : null; } catch { return null; } };
+// guestId is optional here because replies saved before entry passes existed lack it.
+type Stored = Omit<RsvpReceipt, 'guestId'> & { guestId?: string; name: string };
+const storeKey = (token: string, guestId?: string) => `mizan-rsvp-${token}${guestId ? `-${guestId}` : ''}`;
+const readStored = (key: string): Stored | null => { try { const r = localStorage.getItem(key); return r ? (JSON.parse(r) as Stored) : null; } catch { return null; } };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type EventInfo = { date: string; time: string; venue: string; location: string };
 
 /** Public guest-facing page. Rendered outside the planner shell: no private data, no quiz. */
 export default function InvitePage() {
   const { token = '' } = useParams<{ token: string }>();
   const q = useGetPublicInvitation(token, { query: { queryKey: getGetPublicInvitationQueryKey(token), enabled: !!token, retry: (n, e) => (e as { status?: number })?.status !== 404 && n < 2 } });
   const inv = q.data;
-  const separateReceptions = new URLSearchParams(window.location.search).get('reception') === 'separate';
+  const search = new URLSearchParams(window.location.search);
+  const separateReceptions = search.get('reception') === 'separate';
+  const guestParam = search.get('guest') ?? '';
+  const guestId = UUID.test(guestParam) ? guestParam : undefined;
+  const prefillName = (search.get('n') ?? '').slice(0, 120);
+  const collect = search.get('collect') === '1';
   const [lang, setLang] = useState<'en' | 'ar'>('en');
   useEffect(() => { if (inv) setLang(inv.language); }, [inv]);
   useEffect(() => {
@@ -62,7 +70,7 @@ export default function InvitePage() {
                 <div className="flex items-start gap-3 text-sm text-forest"><CalendarDays className="mt-0.5 h-4 w-4 text-gold" /><div>{formatInviteDate(inv.date, lang)}<div className="text-charcoal/60">{formatInviteTime(inv.time, lang)}</div></div></div>
                 <div className="mt-3 flex items-start gap-3 text-sm text-forest"><MapPin className="mt-0.5 h-4 w-4 text-gold" /><div>{inv.venue}<div className="text-charcoal/60">{inv.location}</div></div></div>
               </div>
-              <RsvpForm token={token} allowPlusOnes={inv.allowPlusOnes} maxParty={inv.maxParty} separateReceptions={separateReceptions} t={t} />
+              <RsvpForm token={token} allowPlusOnes={inv.allowPlusOnes} maxParty={inv.maxParty} separateReceptions={separateReceptions} t={t} lang={lang} event={inv} guestId={guestId} prefillName={prefillName} collect={collect} />
             </div>
           </div>
         )}
@@ -71,10 +79,12 @@ export default function InvitePage() {
   );
 }
 
-function RsvpForm({ token, allowPlusOnes, maxParty, separateReceptions, t }: { token: string; allowPlusOnes: boolean; maxParty: number; separateReceptions: boolean; t: (en: string, ar: string) => string }) {
-  const [stored, setStored] = useState<Stored | null>(() => readStored(token));
+function RsvpForm({ token, allowPlusOnes, maxParty, separateReceptions, t, lang, event, guestId, prefillName, collect }: { token: string; allowPlusOnes: boolean; maxParty: number; separateReceptions: boolean; t: (en: string, ar: string) => string; lang: 'en' | 'ar'; event: EventInfo; guestId?: string; prefillName: string; collect: boolean }) {
+  const key = storeKey(token, guestId);
+  const [stored, setStored] = useState<Stored | null>(() => readStored(key));
   const [editing, setEditing] = useState(!stored);
-  const [name, setName] = useState(stored?.name ?? '');
+  const [name, setName] = useState(stored?.name ?? prefillName);
+  const [phone, setPhone] = useState('');
   const [status, setStatus] = useState<'attending' | 'declined' | ''>(stored?.status ?? '');
   const max = allowPlusOnes ? Math.max(1, maxParty) : 1;
   const [count, setCount] = useState(String(stored && stored.attendees > 0 ? Math.min(stored.attendees, max) : 1));
@@ -87,12 +97,13 @@ function RsvpForm({ token, allowPlusOnes, maxParty, separateReceptions, t }: { t
     if (!status) e.status = t('Please choose a reply.', 'يرجى اختيار الرد.');
     const n = Number(count);
     if (status === 'attending' && !(Number.isInteger(n) && n >= 1 && n <= max)) e.count = t(`Between 1 and ${max}.`, `بين ١ و${max}.`);
+    if (phone.trim().length > 32) e.phone = t('Max 32 characters.', 'الحد ٣٢ حرفاً.');
     setErr(e);
     if (Object.keys(e).length || !status) return;
-    submit.mutate({ token, data: { name: name.trim(), status, attendees: status === 'declined' ? 0 : n, ...(stored?.responseKey ? { responseKey: stored.responseKey } : {}) } }, {
+    submit.mutate({ token, data: { name: name.trim(), status, attendees: status === 'declined' ? 0 : n, ...(stored?.responseKey ? { responseKey: stored.responseKey } : {}), ...(guestId ? { guestId } : {}), ...(collect && phone.trim() ? { phone: phone.trim() } : {}) } }, {
       onSuccess: (r) => {
         const rec: Stored = { ...r, name: name.trim() };
-        try { localStorage.setItem(storeKey(token), JSON.stringify(rec)); } catch { /* storage unavailable: reply is still recorded */ }
+        try { localStorage.setItem(key, JSON.stringify(rec)); } catch { /* storage unavailable: reply is still recorded */ }
         setStored(rec); setEditing(false);
       },
       onError: (er) => setErr({ form: (er as { message?: string })?.message || t('Could not send your reply. Please try again.', 'تعذر إرسال ردكم. حاولوا مجدداً.') }),
@@ -108,12 +119,15 @@ function RsvpForm({ token, allowPlusOnes, maxParty, separateReceptions, t }: { t
         {stored.status === 'attending' && (
           <div data-testid="card-entry-pass" className="mt-5 rounded-2xl bg-ivory p-4 text-center text-forest">
             <h3 className="font-serif text-2xl">{t('QR Entry Pass', 'تصريح الدخول عبر QR')}</h3>
-            <p className="mt-1 text-sm font-medium">{stored.name}</p>
-            <p className="text-xs text-charcoal/65">{t(`Party size: ${stored.attendees}`, `عدد الحضور: ${stored.attendees}`)}</p>
+            <p data-testid="text-pass-name" className="mt-1 text-sm font-medium">{stored.name}</p>
+            <p className="text-xs text-charcoal/65">{t(`Confirmed party size: ${stored.attendees}`, `عدد الحضور المؤكد: ${stored.attendees}`)}</p>
+            <p className="mt-1 text-xs text-charcoal/65">{formatInviteDate(event.date, lang)} · {formatInviteTime(event.time, lang)}</p>
+            <p className="text-xs text-charcoal/65">{event.venue}{event.location ? ` — ${event.location}` : ''}</p>
             <div className="mx-auto my-3 grid w-fit place-items-center rounded-xl bg-white p-3">
-              <QRCodeSVG value={JSON.stringify({ invitation: token, guest: stored.name, partySize: stored.attendees })} size={180} level="M" includeMargin aria-label={t('QR entry pass code', 'رمز تصريح الدخول')} />
+              <QRCodeSVG value={stored.guestId ? `MIZAN-${stored.guestId}` : JSON.stringify({ invitation: token, guest: stored.name, partySize: stored.attendees })} size={180} level="M" includeMargin aria-label={t('QR entry pass code', 'رمز تصريح الدخول')} />
             </div>
-            {separateReceptions && <span className="inline-flex rounded-full border border-clay/30 bg-clay/10 px-3 py-1 text-xs font-semibold text-clay">{t('Ladies Hall — No Photography', 'قاعة السيدات — يمنع التصوير')}</span>}
+            {stored.guestId && <p data-testid="text-pass-id" dir="ltr" className="mb-2 break-all font-mono text-[10px] text-charcoal/55">MIZAN-{stored.guestId}</p>}
+            {separateReceptions && <span className="inline-flex rounded-full border border-clay/30 bg-clay/10 px-3 py-1 text-xs font-semibold text-clay">{t("Ladies' Hall — No Photography / ممنوع التصوير", 'قاعة السيدات — ممنوع التصوير / No Photography')}</span>}
             <p className="mt-3 text-[11px] text-charcoal/65">{t('Planned with Mizan (ميزان)', 'تم التخطيط مع ميزان (Mizan)')}</p>
           </div>
         )}
@@ -142,6 +156,10 @@ function RsvpForm({ token, allowPlusOnes, maxParty, separateReceptions, t }: { t
             <label className="block space-y-1.5"><span className="text-xs font-medium text-charcoal/70">{t(`Number of guests, including you (max ${max})`, `عدد الحضور بما فيكم (الحد ${max})`)}</span>
               <input data-testid="input-rsvp-count" type="number" min={1} max={max} className={inputCls} value={count} onChange={(e) => setCount(e.target.value)} />{err.count && <span className="block text-xs text-clay">{err.count}</span>}</label>
           ) : <p className="text-xs text-charcoal/60">{t('This invitation is for you personally.', 'هذه الدعوة لكم شخصياً.')}</p>
+        )}
+        {collect && (
+          <label className="block space-y-1.5"><span className="text-xs font-medium text-charcoal/70">{t('Mobile number (optional, so the couple can reach you on WhatsApp)', 'رقم الجوال (اختياري، ليتواصل معكم العروسان عبر واتساب)')}</span>
+            <input data-testid="input-rsvp-phone" type="tel" dir="ltr" inputMode="tel" autoComplete="tel" maxLength={32} placeholder="050 123 4567" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} />{err.phone && <span className="block text-xs text-clay">{err.phone}</span>}</label>
         )}
         {err.form && <p data-testid="text-rsvp-error" className="text-sm text-clay">{err.form}</p>}
         <div className="flex gap-2">
