@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Check, Copy, ExternalLink, MessageCircle, Pencil, Plus, RefreshCw, Save, Share2, Trash2, Undo2, Users } from 'lucide-react';
+import { AlertTriangle, Check, Copy, ExternalLink, Link2, MessageCircle, Pencil, Plus, RefreshCw, Save, Share2, Trash2, Undo2, Users } from 'lucide-react';
 import {
   getGetMyInvitationQueryKey, getListWeddingGuestsQueryKey, useAddWeddingGuest, useEditWeddingGuest, useGetMyInvitation, useListWeddingGuests, useRemoveWeddingGuest, useSaveInvitation,
   type Invitation, type InvitationEnvelope, type InvitationInput, type WeddingGuest, type WeddingGuestInput,
@@ -22,6 +22,19 @@ const same = (a: InvitationInput, b: InvitationInput) => FIELDS.every((k) => a[k
 export const inviteUrl = (token: string, receptionFormat?: 'separate' | 'joint') => {
   const url = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/?$/, '/')}invite/${token}`;
   return receptionFormat === 'separate' ? `${url}?reception=separate` : url;
+};
+/** wa.me digits: strip +, spaces, dashes and leading zeros; local UAE numbers (050…) become 97150…. Empty = invalid/none. */
+export const waPhone = (raw?: string) => {
+  let d = (raw ?? '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = `971${d.replace(/^0+/, '')}`;
+  else if (d.length === 9 && d.startsWith('5')) d = `971${d}`;
+  return d.length >= 8 && d.length <= 15 ? d : '';
+};
+const withParams = (url: string, params: Record<string, string>) => {
+  const u = new URL(url);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  return u.toString();
 };
 const errMsg = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : '');
 const POLL_WINDOW = 5 * 60_000;
@@ -226,7 +239,7 @@ function Builder({ saved }: { saved: Invitation | null }) {
 }
 
 /* ------------------------------------------------------------------ Guests */
-type GuestRow = { id: string; name: string; status: 'pending' | 'attending' | 'declined'; attendees: number; notes: string; source: 'manual' | 'rsvp' | 'sample' };
+type GuestRow = { id: string; name: string; status: 'pending' | 'attending' | 'declined'; attendees: number; notes: string; phone: string; source: 'manual' | 'rsvp' | 'sample' };
 
 function Guests({ saved }: { saved: Invitation | null }) {
   const { state, update } = useApp();
@@ -252,8 +265,8 @@ function Guests({ saved }: { saved: Invitation | null }) {
 
   const live = !!saved;
   const rows: GuestRow[] = live
-    ? (listQ.data ?? []).map((g: WeddingGuest) => ({ id: g.id, name: g.name, status: g.status, attendees: g.attendees, notes: g.notes, source: g.source }))
-    : state.sampleGuests.map((g) => ({ ...g, source: 'sample' as const }));
+    ? (listQ.data ?? []).map((g: WeddingGuest) => ({ id: g.id, name: g.name, status: g.status, attendees: g.attendees, notes: g.notes, phone: g.phone ?? '', source: g.source }))
+    : state.sampleGuests.map((g) => ({ ...g, phone: (g as LocalGuest & { phone?: string }).phone ?? '', source: 'sample' as const }));
   const visible = rows.filter((g) => (status === 'all' || g.status === status) && g.name.toLowerCase().includes(q.trim().toLowerCase()));
   const attendingPeople = rows.filter((g) => g.status === 'attending').reduce((a, g) => a + g.attendees, 0);
   const count = (s: GuestRow['status']) => rows.filter((g) => g.status === s).length;
@@ -263,6 +276,38 @@ function Guests({ saved }: { saved: Invitation | null }) {
     ? `You're invited to ${saved.eventName} by ${saved.coupleNames}! Please RSVP here: ${inviteUrl(saved.token, state.profile.receptionFormat)}\n\nنتشرف بدعوتكم إلى ${saved.eventName} من ${saved.coupleNames}. يرجى تأكيد الحضور هنا: ${inviteUrl(saved.token, state.profile.receptionFormat)}`
     : '';
   const whatsappHref = saved ? `https://wa.me/?text=${encodeURIComponent(whatsappText)}` : undefined;
+
+  // One-tap personal invite: the link carries this guest's id so their reply updates this row.
+  const personalLink = (g: GuestRow) => (saved ? withParams(inviteUrl(saved.token, state.profile.receptionFormat), { guest: g.id, n: g.name }) : '');
+  const guestWhatsappHref = (g: GuestRow) => {
+    if (!saved) return undefined;
+    const link = personalLink(g);
+    const when = `${fmtDate(saved.date, 'en')} · ${saved.time}`;
+    const whenAr = `${fmtDate(saved.date, 'ar')} · ${saved.time}`;
+    const text = [
+      `حضرة ${g.name} المحترمين،`,
+      `يسعدنا دعوتكم لحضور ${saved.eventName} — ${saved.coupleNames}`,
+      `${whenAr} — ${saved.venue}`,
+      `لتأكيد الحضور: ${link}`,
+      '',
+      `Dear ${g.name},`,
+      `You are warmly invited to ${saved.eventName} — ${saved.coupleNames}.`,
+      `${when} — ${saved.venue}`,
+      `Kindly RSVP here: ${link}`,
+    ].join('\n');
+    const phone = waPhone(g.phone);
+    return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  };
+  const collectorLink = saved ? withParams(inviteUrl(saved.token, state.profile.receptionFormat), { collect: '1' }) : '';
+  const copyCollector = async () => {
+    try {
+      if (!navigator.clipboard) throw new Error('no clipboard');
+      await navigator.clipboard.writeText(collectorLink);
+      toast({ title: t('Guest collector link copied', 'تم نسخ رابط جمع الضيوف'), description: t('Paste it into family WhatsApp groups to collect names and numbers.', 'الصقوه في مجموعات واتساب العائلية لجمع الأسماء والأرقام.') });
+    } catch {
+      toast({ title: t('Copy failed', 'فشل النسخ'), description: collectorLink });
+    }
+  };
 
   const moveRemaining = async () => {
     setMoving(true);
@@ -310,6 +355,14 @@ function Guests({ saved }: { saved: Invitation | null }) {
         </div>
       )}
 
+      {live && (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4 text-sm">
+          <Link2 className="h-4 w-4 text-gold" />
+          <span className="flex-1 text-forest">{t('Share one link in family WhatsApp groups to collect guest names and mobile numbers.', 'شاركوا رابطاً واحداً في مجموعات واتساب العائلية لجمع أسماء الضيوف وأرقامهم.')}</span>
+          <Btn size="sm" variant="outline" data-testid="button-copy-collector-link" onClick={copyCollector}><Copy className="h-3.5 w-3.5" />{t('Copy Guest Collector Link', 'نسخ رابط جمع الضيوف')}</Btn>
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           [t('Attending (people)', 'الحضور (أفراد)'), attendingPeople, 'attending-people'],
@@ -345,12 +398,13 @@ function Guests({ saved }: { saved: Invitation | null }) {
               <tbody className="divide-y divide-border">
                 {visible.map((g) => (
                   <tr key={g.id} data-testid={`row-guest-${g.id}`}>
-                    <td className="px-2 py-3"><div className="text-forest">{g.name}</div>{g.notes && <div className="text-xs text-muted-foreground">{g.notes}</div>}</td>
+                    <td className="px-2 py-3"><div className="text-forest">{g.name}</div>{g.phone && <div className="text-xs text-muted-foreground" dir="ltr">{g.phone}</div>}{g.notes && <div className="text-xs text-muted-foreground">{g.notes}</div>}</td>
                     <td className="px-2"><span className={cn('rounded-full px-2.5 py-1 text-xs', g.status === 'attending' ? 'bg-forest/10 text-forest' : g.status === 'declined' ? 'bg-clay/10 text-clay' : 'bg-gold/15 text-[#8a6a3a]')}>{b(L.guestStatus[g.status])}</span></td>
                     <td className="num px-2 text-forest">{g.attendees}</td>
                     <td className="px-2 text-xs text-muted-foreground">{saved ? `${saved.eventName} · ${fmtDate(saved.date, lang)}` : state.invitationDraft.eventName}</td>
                     <td className="px-2 text-xs">{g.source === 'rsvp' ? <span className="text-gold">{t('Guest RSVP', 'رد الضيف')}</span> : g.source === 'sample' ? <SampleTag /> : <span className="text-muted-foreground">{t('Added by you', 'أضفتموه')}</span>}</td>
                     <td className="whitespace-nowrap px-2 text-end">
+                      {live && <a data-testid={`button-whatsapp-guest-${g.id}`} href={guestWhatsappHref(g)} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-lg p-1.5 text-[#128C7E] hover:bg-[#128C7E]/10" aria-label={t(`Send via WhatsApp to ${g.name}`, `إرسال عبر واتساب إلى ${g.name}`)} title={waPhone(g.phone) ? t('Send via WhatsApp', 'إرسال عبر واتساب') : t('No mobile saved — WhatsApp will ask you to pick a contact', 'لا يوجد رقم — سيطلب واتساب اختيار جهة اتصال')}><MessageCircle className="h-4 w-4" /></a>}
                       <button data-testid={`button-edit-guest-${g.id}`} onClick={() => setDlg(g)} className="rounded-lg p-1.5 text-forest hover:bg-muted" aria-label={t('Edit', 'تعديل')}><Pencil className="h-4 w-4" /></button>
                       <button data-testid={`button-delete-guest-${g.id}`} onClick={() => setDel(g)} className="rounded-lg p-1.5 text-clay hover:bg-clay/10" aria-label={t('Delete', 'حذف')}><Trash2 className="h-4 w-4" /></button>
                     </td>
@@ -370,12 +424,12 @@ function Guests({ saved }: { saved: Invitation | null }) {
 
 function GuestDialog({ row, onClose, onSave, pending }: { row: GuestRow | 'new' | null; onClose: () => void; onSave: (b: WeddingGuestInput, done: () => void, fail: (m: string) => void) => void; pending: boolean }) {
   const { t, b } = useT();
-  const [f, setF] = useState({ name: '', status: 'pending' as GuestRow['status'], attendees: '1', notes: '' });
+  const [f, setF] = useState({ name: '', status: 'pending' as GuestRow['status'], attendees: '1', notes: '', phone: '' });
   const [err, setErr] = useState<Record<string, string>>({});
   useEffect(() => {
     if (!row) return;
     setErr({});
-    setF(row === 'new' ? { name: '', status: 'pending', attendees: '1', notes: '' } : { name: row.name, status: row.status, attendees: String(row.attendees), notes: row.notes });
+    setF(row === 'new' ? { name: '', status: 'pending', attendees: '1', notes: '', phone: '' } : { name: row.name, status: row.status, attendees: String(row.attendees), notes: row.notes, phone: row.phone });
   }, [row]);
   const submit = () => {
     const e: Record<string, string> = {};
@@ -383,9 +437,10 @@ function GuestDialog({ row, onClose, onSave, pending }: { row: GuestRow | 'new' 
     if (!f.name.trim()) e.name = t('Name is required.', 'الاسم مطلوب.'); else if (f.name.trim().length > 120) e.name = t('Max 120 characters.', 'الحد ١٢٠ حرفاً.');
     if (f.status !== 'declined' && !(Number.isInteger(n) && n >= 1 && n <= 100)) e.attendees = t('Between 1 and 100.', 'بين ١ و١٠٠.');
     if (f.notes.length > 1000) e.notes = t('Max 1,000 characters.', 'الحد ١٠٠٠ حرف.');
+    if (f.phone.trim() && (f.phone.trim().length > 32 || !waPhone(f.phone))) e.phone = t('Enter a valid mobile number, e.g. 050 123 4567 or +971 50 123 4567.', 'أدخلوا رقماً صحيحاً، مثل 050 123 4567 أو ‎+971 50 123 4567.');
     setErr(e);
     if (Object.keys(e).length) return;
-    onSave({ name: f.name.trim(), status: f.status, attendees: f.status === 'declined' ? 0 : n, notes: f.notes.trim() }, () => { toast({ title: t('Guest saved', 'تم حفظ الضيف') }); onClose(); }, (m) => setErr({ form: m }));
+    onSave({ name: f.name.trim(), status: f.status, attendees: f.status === 'declined' ? 0 : n, notes: f.notes.trim(), phone: f.phone.trim() },() => { toast({ title: t('Guest saved', 'تم حفظ الضيف') }); onClose(); }, (m) => setErr({ form: m }));
   };
   return (
     <Modal open={!!row} onClose={onClose} title={row === 'new' ? t('Add guest', 'إضافة ضيف') : t('Edit guest', 'تعديل الضيف')}>
@@ -393,6 +448,7 @@ function GuestDialog({ row, onClose, onSave, pending }: { row: GuestRow | 'new' 
         <Field label={t('Name or household', 'الاسم أو الأسرة')} error={err.name} className="col-span-2"><Input data-testid="input-guest-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
         <Field label={t('RSVP status', 'حالة الرد')}><Select data-testid="select-guest-rsvp" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as GuestRow['status'] })}>{(['pending', 'attending', 'declined'] as const).map((s) => <option key={s} value={s}>{b(L.guestStatus[s])}</option>)}</Select></Field>
         <Field label={t('Number of people', 'عدد الأفراد')} error={err.attendees}><Input data-testid="input-guest-attendees" type="number" min={0} max={100} disabled={f.status === 'declined'} value={f.status === 'declined' ? '0' : f.attendees} onChange={(e) => setF({ ...f, attendees: e.target.value })} /></Field>
+        <Field label={t('Mobile (for WhatsApp, optional)', 'رقم الجوال (لواتساب، اختياري)')} error={err.phone} className="col-span-2"><Input data-testid="input-guest-phone" type="tel" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="050 123 4567" value={f.phone} maxLength={32} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
         <Field label={t('Notes', 'ملاحظات')} error={err.notes} className="col-span-2"><Textarea data-testid="input-guest-notes" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
       </div>
       {err.form && <p className="text-sm text-clay">{err.form}</p>}

@@ -20,4 +20,11 @@ export interface RsvpInput {
      */
   attendees: number;
   responseKey?: string;
+  /** Personal-invite guest row to update instead of creating a new one */
+  guestId?: string;
+  /**
+     * Optional mobile number shared via the guest collector link
+     * @maxLength 32
+     */
+  phone?: string;
 }

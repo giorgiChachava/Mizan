@@ -21,4 +21,9 @@ export interface WeddingGuestInput {
   attendees: number;
   /** @maxLength 1000 */
   notes: string;
+  /**
+     * Optional mobile number used for one-tap WhatsApp invites
+     * @maxLength 32
+     */
+  phone?: string;
 }

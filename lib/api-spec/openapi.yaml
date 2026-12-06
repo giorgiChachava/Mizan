@@ -209,6 +209,7 @@ components:
         status: { type: string, enum: [pending, attending, declined] }
         attendees: { type: integer, minimum: 0, maximum: 100 }
         notes: { type: string, maxLength: 1000 }
+        phone: { type: string, maxLength: 32, description: "Optional mobile number used for one-tap WhatsApp invites" }
     WeddingGuest:
       allOf:
         - { $ref: "#/components/schemas/WeddingGuestInput" }
@@ -226,11 +227,14 @@ components:
         status: { type: string, enum: [attending, declined] }
         attendees: { type: integer, minimum: 0, maximum: 20 }
         responseKey: { type: string, format: uuid }
+        guestId: { type: string, format: uuid, description: "Personal-invite guest row to update instead of creating a new one" }
+        phone: { type: string, maxLength: 32, description: "Optional mobile number shared via the guest collector link" }
     RsvpReceipt:
       type: object
-      required: [responseKey, status, attendees]
+      required: [responseKey, status, attendees, guestId]
       properties:
         responseKey: { type: string }
+        guestId: { type: string, description: "Guest row id, encoded in the QR entry pass as MIZAN-<guestId>" }
         status: { type: string, enum: [attending, declined] }
         attendees: { type: integer }
     AssistantInput:

@@ -9,6 +9,8 @@ import type { RsvpReceiptStatus } from './rsvpReceiptStatus';
 
 export interface RsvpReceipt {
   responseKey: string;
+  /** Guest row id, encoded in the QR entry pass as MIZAN-<guestId> */
+  guestId: string;
   status: RsvpReceiptStatus;
   attendees: number;
 }
