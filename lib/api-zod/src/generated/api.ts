@@ -120,13 +120,16 @@ export const listWeddingGuestsResponseOneAttendeesMax = 100;
 
 export const listWeddingGuestsResponseOneNotesMax = 1000;
 
+export const listWeddingGuestsResponseOnePhoneMax = 32;
+
 
 
 export const ListWeddingGuestsResponseItem = zod.object({
   "name": zod.string().min(1).max(listWeddingGuestsResponseOneNameMax),
   "status": zod.enum(['pending', 'attending', 'declined']),
   "attendees": zod.number().int().min(listWeddingGuestsResponseOneAttendeesMin).max(listWeddingGuestsResponseOneAttendeesMax),
-  "notes": zod.string().max(listWeddingGuestsResponseOneNotesMax)
+  "notes": zod.string().max(listWeddingGuestsResponseOneNotesMax),
+  "phone": zod.string().max(listWeddingGuestsResponseOnePhoneMax).optional().describe('Optional mobile number used for one-tap WhatsApp invites')
 }).and(zod.object({
   "id": zod.string(),
   "eventId": zod.string(),
@@ -142,13 +145,16 @@ export const addWeddingGuestBodyAttendeesMax = 100;
 
 export const addWeddingGuestBodyNotesMax = 1000;
 
+export const addWeddingGuestBodyPhoneMax = 32;
+
 
 
 export const AddWeddingGuestBody = zod.object({
   "name": zod.string().min(1).max(addWeddingGuestBodyNameMax),
   "status": zod.enum(['pending', 'attending', 'declined']),
   "attendees": zod.number().int().min(addWeddingGuestBodyAttendeesMin).max(addWeddingGuestBodyAttendeesMax),
-  "notes": zod.string().max(addWeddingGuestBodyNotesMax)
+  "notes": zod.string().max(addWeddingGuestBodyNotesMax),
+  "phone": zod.string().max(addWeddingGuestBodyPhoneMax).optional().describe('Optional mobile number used for one-tap WhatsApp invites')
 })
 
 export const addWeddingGuestResponseOneNameMax = 120;
@@ -158,13 +164,16 @@ export const addWeddingGuestResponseOneAttendeesMax = 100;
 
 export const addWeddingGuestResponseOneNotesMax = 1000;
 
+export const addWeddingGuestResponseOnePhoneMax = 32;
+
 
 
 export const AddWeddingGuestResponse = zod.object({
   "name": zod.string().min(1).max(addWeddingGuestResponseOneNameMax),
   "status": zod.enum(['pending', 'attending', 'declined']),
   "attendees": zod.number().int().min(addWeddingGuestResponseOneAttendeesMin).max(addWeddingGuestResponseOneAttendeesMax),
-  "notes": zod.string().max(addWeddingGuestResponseOneNotesMax)
+  "notes": zod.string().max(addWeddingGuestResponseOneNotesMax),
+  "phone": zod.string().max(addWeddingGuestResponseOnePhoneMax).optional().describe('Optional mobile number used for one-tap WhatsApp invites')
 }).and(zod.object({
   "id": zod.string(),
   "eventId": zod.string(),
@@ -183,13 +192,16 @@ export const editWeddingGuestBodyAttendeesMax = 100;
 
 export const editWeddingGuestBodyNotesMax = 1000;
 
+export const editWeddingGuestBodyPhoneMax = 32;
+
 
 
 export const EditWeddingGuestBody = zod.object({
   "name": zod.string().min(1).max(editWeddingGuestBodyNameMax),
   "status": zod.enum(['pending', 'attending', 'declined']),
   "attendees": zod.number().int().min(editWeddingGuestBodyAttendeesMin).max(editWeddingGuestBodyAttendeesMax),
-  "notes": zod.string().max(editWeddingGuestBodyNotesMax)
+  "notes": zod.string().max(editWeddingGuestBodyNotesMax),
+  "phone": zod.string().max(editWeddingGuestBodyPhoneMax).optional().describe('Optional mobile number used for one-tap WhatsApp invites')
 })
 
 export const editWeddingGuestResponseOneNameMax = 120;
@@ -199,13 +211,16 @@ export const editWeddingGuestResponseOneAttendeesMax = 100;
 
 export const editWeddingGuestResponseOneNotesMax = 1000;
 
+export const editWeddingGuestResponseOnePhoneMax = 32;
+
 
 
 export const EditWeddingGuestResponse = zod.object({
   "name": zod.string().min(1).max(editWeddingGuestResponseOneNameMax),
   "status": zod.enum(['pending', 'attending', 'declined']),
   "attendees": zod.number().int().min(editWeddingGuestResponseOneAttendeesMin).max(editWeddingGuestResponseOneAttendeesMax),
-  "notes": zod.string().max(editWeddingGuestResponseOneNotesMax)
+  "notes": zod.string().max(editWeddingGuestResponseOneNotesMax),
+  "phone": zod.string().max(editWeddingGuestResponseOnePhoneMax).optional().describe('Optional mobile number used for one-tap WhatsApp invites')
 }).and(zod.object({
   "id": zod.string(),
   "eventId": zod.string(),
@@ -268,17 +283,22 @@ export const submitRsvpBodyNameMax = 120;
 export const submitRsvpBodyAttendeesMin = 0;
 export const submitRsvpBodyAttendeesMax = 20;
 
+export const submitRsvpBodyPhoneMax = 32;
+
 
 
 export const SubmitRsvpBody = zod.object({
   "name": zod.string().min(1).max(submitRsvpBodyNameMax),
   "status": zod.enum(['attending', 'declined']),
   "attendees": zod.number().int().min(submitRsvpBodyAttendeesMin).max(submitRsvpBodyAttendeesMax),
-  "responseKey": zod.string().uuid().optional()
+  "responseKey": zod.string().uuid().optional(),
+  "guestId": zod.string().uuid().optional().describe('Personal-invite guest row to update instead of creating a new one'),
+  "phone": zod.string().max(submitRsvpBodyPhoneMax).optional().describe('Optional mobile number shared via the guest collector link')
 })
 
 export const SubmitRsvpResponse = zod.object({
   "responseKey": zod.string(),
+  "guestId": zod.string().describe('Guest row id, encoded in the QR entry pass as MIZAN-<guestId>'),
   "status": zod.enum(['attending', 'declined']),
   "attendees": zod.number().int()
 })
