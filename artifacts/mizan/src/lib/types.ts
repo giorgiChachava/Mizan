@@ -86,7 +86,7 @@ export interface Enquiry { id: string; vendorId: string; name: string; contact: 
 
 /* ---------- Invitations (local draft only; live data lives on the server) ---------- */
 export type InvitationDraft = InvitationInput;
-export interface LocalGuest { id: string; name: string; status: 'pending' | 'attending' | 'declined'; attendees: number; notes: string }
+export interface LocalGuest { id: string; name: string; status: 'pending' | 'attending' | 'declined'; attendees: number; notes: string; phone?: string }
 
 export interface AppState {
   version: 2;

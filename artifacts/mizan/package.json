@@ -75,6 +75,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "libphonenumber-js": "^1.13.18",
     "qrcode.react": "^4.2.0"
   }
 }

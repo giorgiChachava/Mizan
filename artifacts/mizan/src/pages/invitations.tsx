@@ -11,10 +11,12 @@ import { uid } from '@/lib/seed';
 import { Btn, Card, Chip, Empty, Field, Input, Modal, PageHeader, SampleTag, Select, Textarea } from '@/components/kit';
 import { ConfirmDialog } from '@/components/forms';
 import { InvitationCard } from '@/components/invitation-card';
+import { PhoneInput, isValidPhoneNumber, normalizePhoneNumber, phoneParts } from '@/components/phone-input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import type { LocalGuest } from '@/lib/types';
+import type { CountryCode } from 'libphonenumber-js';
 
 const FIELDS: (keyof InvitationInput)[] = ['template', 'coupleNames', 'eventName', 'date', 'time', 'venue', 'location', 'message', 'language', 'allowPlusOnes', 'maxParty'];
 const pick = (x: InvitationInput): InvitationInput => Object.fromEntries(FIELDS.map((k) => [k, x[k]])) as unknown as InvitationInput;
@@ -240,6 +242,8 @@ function Builder({ saved }: { saved: Invitation | null }) {
 
 /* ------------------------------------------------------------------ Guests */
 type GuestRow = { id: string; name: string; status: 'pending' | 'attending' | 'declined'; attendees: number; notes: string; phone: string; source: 'manual' | 'rsvp' | 'sample' };
+type GuestWithPhone = WeddingGuest & { phone?: string };
+type GuestInputWithPhone = WeddingGuestInput & { phone?: string };
 
 function Guests({ saved }: { saved: Invitation | null }) {
   const { state, update } = useApp();
@@ -265,7 +269,7 @@ function Guests({ saved }: { saved: Invitation | null }) {
 
   const live = !!saved;
   const rows: GuestRow[] = live
-    ? (listQ.data ?? []).map((g: WeddingGuest) => ({ id: g.id, name: g.name, status: g.status, attendees: g.attendees, notes: g.notes, phone: g.phone ?? '', source: g.source }))
+    ? (listQ.data ?? []).map((g: WeddingGuest) => ({ id: g.id, name: g.name, status: g.status, attendees: g.attendees, notes: g.notes, phone: (g as GuestWithPhone).phone ?? '', source: g.source }))
     : state.sampleGuests.map((g) => ({ ...g, phone: (g as LocalGuest & { phone?: string }).phone ?? '', source: 'sample' as const }));
   const visible = rows.filter((g) => (status === 'all' || g.status === status) && g.name.toLowerCase().includes(q.trim().toLowerCase()));
   const attendingPeople = rows.filter((g) => g.status === 'attending').reduce((a, g) => a + g.attendees, 0);
@@ -324,7 +328,7 @@ function Guests({ saved }: { saved: Invitation | null }) {
     toast({ title: ok ? t('Guests moved', 'تم نقل الضيوف') : t('Could not move all guests. Try again.', 'تعذر نقل جميع الضيوف. حاولوا مجدداً.') });
   };
 
-  const saveGuest = (body: WeddingGuestInput, done: () => void, fail: (m: string) => void) => {
+  const saveGuest = (body: GuestInputWithPhone, done: () => void, fail: (m: string) => void) => {
     if (!live) {
       const rec: LocalGuest = { id: dlg && dlg !== 'new' ? dlg.id : uid(), ...body };
       update((s) => ({ ...s, sampleGuests: dlg === 'new' ? [...s.sampleGuests, rec] : s.sampleGuests.map((g) => (g.id === rec.id ? rec : g)) }));
@@ -422,14 +426,17 @@ function Guests({ saved }: { saved: Invitation | null }) {
   );
 }
 
-function GuestDialog({ row, onClose, onSave, pending }: { row: GuestRow | 'new' | null; onClose: () => void; onSave: (b: WeddingGuestInput, done: () => void, fail: (m: string) => void) => void; pending: boolean }) {
+function GuestDialog({ row, onClose, onSave, pending }: { row: GuestRow | 'new' | null; onClose: () => void; onSave: (b: GuestInputWithPhone, done: () => void, fail: (m: string) => void) => void; pending: boolean }) {
   const { t, b } = useT();
-  const [f, setF] = useState({ name: '', status: 'pending' as GuestRow['status'], attendees: '1', notes: '', phone: '' });
+  const [f, setF] = useState({ name: '', status: 'pending' as GuestRow['status'], attendees: '1', notes: '', phoneCountry: 'AE' as CountryCode, phoneNumber: '' });
   const [err, setErr] = useState<Record<string, string>>({});
   useEffect(() => {
     if (!row) return;
     setErr({});
-    setF(row === 'new' ? { name: '', status: 'pending', attendees: '1', notes: '', phone: '' } : { name: row.name, status: row.status, attendees: String(row.attendees), notes: row.notes, phone: row.phone });
+    const phone = row === 'new' ? { country: 'AE' as CountryCode, number: '' } : phoneParts(row.phone);
+    setF(row === 'new'
+      ? { name: '', status: 'pending', attendees: '1', notes: '', phoneCountry: phone.country, phoneNumber: phone.number }
+      : { name: row.name, status: row.status, attendees: String(row.attendees), notes: row.notes, phoneCountry: phone.country, phoneNumber: phone.number });
   }, [row]);
   const submit = () => {
     const e: Record<string, string> = {};
@@ -437,10 +444,10 @@ function GuestDialog({ row, onClose, onSave, pending }: { row: GuestRow | 'new' 
     if (!f.name.trim()) e.name = t('Name is required.', 'الاسم مطلوب.'); else if (f.name.trim().length > 120) e.name = t('Max 120 characters.', 'الحد ١٢٠ حرفاً.');
     if (f.status !== 'declined' && !(Number.isInteger(n) && n >= 1 && n <= 100)) e.attendees = t('Between 1 and 100.', 'بين ١ و١٠٠.');
     if (f.notes.length > 1000) e.notes = t('Max 1,000 characters.', 'الحد ١٠٠٠ حرف.');
-    if (f.phone.trim() && (f.phone.trim().length > 32 || !waPhone(f.phone))) e.phone = t('Enter a valid mobile number, e.g. 050 123 4567 or +971 50 123 4567.', 'أدخلوا رقماً صحيحاً، مثل 050 123 4567 أو ‎+971 50 123 4567.');
+    if (f.phoneNumber.trim() && !isValidPhoneNumber(f.phoneCountry, f.phoneNumber)) e.phone = t('Enter a valid phone number for the selected country.', 'أدخلوا رقم هاتف صحيحاً للدولة المحددة.');
     setErr(e);
     if (Object.keys(e).length) return;
-    onSave({ name: f.name.trim(), status: f.status, attendees: f.status === 'declined' ? 0 : n, notes: f.notes.trim(), phone: f.phone.trim() },() => { toast({ title: t('Guest saved', 'تم حفظ الضيف') }); onClose(); }, (m) => setErr({ form: m }));
+    onSave({ name: f.name.trim(), status: f.status, attendees: f.status === 'declined' ? 0 : n, notes: f.notes.trim(), phone: normalizePhoneNumber(f.phoneCountry, f.phoneNumber) },() => { toast({ title: t('Guest saved', 'تم حفظ الضيف') }); onClose(); }, (m) => setErr({ form: m }));
   };
   return (
     <Modal open={!!row} onClose={onClose} title={row === 'new' ? t('Add guest', 'إضافة ضيف') : t('Edit guest', 'تعديل الضيف')}>
@@ -448,7 +455,11 @@ function GuestDialog({ row, onClose, onSave, pending }: { row: GuestRow | 'new' 
         <Field label={t('Name or household', 'الاسم أو الأسرة')} error={err.name} className="col-span-2"><Input data-testid="input-guest-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
         <Field label={t('RSVP status', 'حالة الرد')}><Select data-testid="select-guest-rsvp" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as GuestRow['status'] })}>{(['pending', 'attending', 'declined'] as const).map((s) => <option key={s} value={s}>{b(L.guestStatus[s])}</option>)}</Select></Field>
         <Field label={t('Number of people', 'عدد الأفراد')} error={err.attendees}><Input data-testid="input-guest-attendees" type="number" min={0} max={100} disabled={f.status === 'declined'} value={f.status === 'declined' ? '0' : f.attendees} onChange={(e) => setF({ ...f, attendees: e.target.value })} /></Field>
-        <Field label={t('Mobile (for WhatsApp, optional)', 'رقم الجوال (لواتساب، اختياري)')} error={err.phone} className="col-span-2"><Input data-testid="input-guest-phone" type="tel" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="050 123 4567" value={f.phone} maxLength={32} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
+        <div className="col-span-2 space-y-1.5">
+          <span className="block text-xs font-medium text-muted-foreground">{t('Mobile (for WhatsApp, optional)', 'رقم الجوال (لواتساب، اختياري)')}</span>
+          <PhoneInput testId="input-guest-phone" country={f.phoneCountry} number={f.phoneNumber} onCountryChange={(phoneCountry) => setF((current) => ({ ...current, phoneCountry }))} onNumberChange={(phoneNumber) => setF((current) => ({ ...current, phoneNumber }))} />
+          {err.phone ? <span className="block text-xs text-clay">{err.phone}</span> : <span className="block text-[11px] text-muted-foreground">{t('Choose a country code, then enter the number without the country prefix.', 'اختاروا رمز الدولة، ثم أدخلوا الرقم من دون رمز الدولة.')}</span>}
+        </div>
         <Field label={t('Notes', 'ملاحظات')} error={err.notes} className="col-span-2"><Textarea data-testid="input-guest-notes" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
       </div>
       {err.form && <p className="text-sm text-clay">{err.form}</p>}

@@ -4,8 +4,10 @@ import { CalendarDays, Check, MapPin, RefreshCw } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { getGetPublicInvitationQueryKey, useGetPublicInvitation, useSubmitRsvp, type RsvpReceipt } from '@workspace/api-client-react';
 import { InvitationCard, formatInviteDate, formatInviteTime } from '@/components/invitation-card';
+import { PhoneInput, isValidPhoneNumber, normalizePhoneNumber } from '@/components/phone-input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import type { CountryCode } from 'libphonenumber-js';
 
 // guestId is optional here because replies saved before entry passes existed lack it.
 type Stored = Omit<RsvpReceipt, 'guestId'> & { guestId?: string; name: string };
@@ -84,7 +86,8 @@ function RsvpForm({ token, allowPlusOnes, maxParty, separateReceptions, t, lang,
   const [stored, setStored] = useState<Stored | null>(() => readStored(key));
   const [editing, setEditing] = useState(!stored);
   const [name, setName] = useState(stored?.name ?? prefillName);
-  const [phone, setPhone] = useState('');
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>('AE');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [status, setStatus] = useState<'attending' | 'declined' | ''>(stored?.status ?? '');
   const max = allowPlusOnes ? Math.max(1, maxParty) : 1;
   const [count, setCount] = useState(String(stored && stored.attendees > 0 ? Math.min(stored.attendees, max) : 1));
@@ -97,10 +100,10 @@ function RsvpForm({ token, allowPlusOnes, maxParty, separateReceptions, t, lang,
     if (!status) e.status = t('Please choose a reply.', 'يرجى اختيار الرد.');
     const n = Number(count);
     if (status === 'attending' && !(Number.isInteger(n) && n >= 1 && n <= max)) e.count = t(`Between 1 and ${max}.`, `بين ١ و${max}.`);
-    if (phone.trim().length > 32) e.phone = t('Max 32 characters.', 'الحد ٣٢ حرفاً.');
+    if (collect && phoneNumber.trim() && !isValidPhoneNumber(phoneCountry, phoneNumber)) e.phone = t('Enter a valid phone number for the selected country.', 'أدخلوا رقم هاتف صحيحاً للدولة المحددة.');
     setErr(e);
     if (Object.keys(e).length || !status) return;
-    submit.mutate({ token, data: { name: name.trim(), status, attendees: status === 'declined' ? 0 : n, ...(stored?.responseKey ? { responseKey: stored.responseKey } : {}), ...(guestId ? { guestId } : {}), ...(collect && phone.trim() ? { phone: phone.trim() } : {}) } }, {
+    submit.mutate({ token, data: { name: name.trim(), status, attendees: status === 'declined' ? 0 : n, ...(stored?.responseKey ? { responseKey: stored.responseKey } : {}), ...(guestId ? { guestId } : {}), ...(collect && phoneNumber.trim() ? { phone: normalizePhoneNumber(phoneCountry, phoneNumber) } : {}) } }, {
       onSuccess: (r) => {
         const rec: Stored = { ...r, name: name.trim() };
         try { localStorage.setItem(key, JSON.stringify(rec)); } catch { /* storage unavailable: reply is still recorded */ }
@@ -158,8 +161,9 @@ function RsvpForm({ token, allowPlusOnes, maxParty, separateReceptions, t, lang,
           ) : <p className="text-xs text-charcoal/60">{t('This invitation is for you personally.', 'هذه الدعوة لكم شخصياً.')}</p>
         )}
         {collect && (
-          <label className="block space-y-1.5"><span className="text-xs font-medium text-charcoal/70">{t('Mobile number (optional, so the couple can reach you on WhatsApp)', 'رقم الجوال (اختياري، ليتواصل معكم العروسان عبر واتساب)')}</span>
-            <input data-testid="input-rsvp-phone" type="tel" dir="ltr" inputMode="tel" autoComplete="tel" maxLength={32} placeholder="050 123 4567" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} />{err.phone && <span className="block text-xs text-clay">{err.phone}</span>}</label>
+          <div className="space-y-1.5"><span className="block text-xs font-medium text-charcoal/70">{t('Mobile number (optional, so the couple can reach you on WhatsApp)', 'رقم الجوال (اختياري، ليتواصل معكم العروسان عبر واتساب)')}</span>
+            <PhoneInput testId="input-rsvp-phone" country={phoneCountry} number={phoneNumber} onCountryChange={setPhoneCountry} onNumberChange={setPhoneNumber} />
+            {err.phone && <span className="block text-xs text-clay">{err.phone}</span>}</div>
         )}
         {err.form && <p data-testid="text-rsvp-error" className="text-sm text-clay">{err.form}</p>}
         <div className="flex gap-2">
